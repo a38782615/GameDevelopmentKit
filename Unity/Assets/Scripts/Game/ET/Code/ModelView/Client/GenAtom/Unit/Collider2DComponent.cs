@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace ET.Client
 {
@@ -6,6 +7,6 @@ namespace ET.Client
     public class Collider2DComponent: Entity, IAwake, IDestroy
     {
         public EntityRef<AbilitySystemComponent> OwnerASC;
-        public List<int> ColliderInstanceIds = new();
+        public List<EntityId> ColliderInstanceIds = new();
     }
 }

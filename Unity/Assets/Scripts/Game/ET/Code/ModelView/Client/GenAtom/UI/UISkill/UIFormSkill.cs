@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace ET.Client
 {
@@ -7,7 +8,7 @@ namespace ET.Client
     {
         public readonly List<EntityRef<GameplayAbilitySpec>> SkillSpecs = new List<EntityRef<GameplayAbilitySpec>>();
         public readonly List<MonoUISkillItem> SkillItems = new List<MonoUISkillItem>();
-        public readonly Dictionary<int, EntityRef<UIWidgetSkillItem>> SkillCellMap = new Dictionary<int, EntityRef<UIWidgetSkillItem>>();
+        public readonly Dictionary<EntityId, EntityRef<UIWidgetSkillItem>> SkillCellMap = new();
         public float ListSyncLeftTime;
         public bool IsRerenderingMap;
 #if UNITY_EDITOR

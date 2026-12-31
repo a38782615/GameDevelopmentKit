@@ -610,7 +610,7 @@ namespace ET.Editor
             textComponent.font = GetDefaultTMPFont();
             textComponent.fontSize = fontSize;
             textComponent.alignment = alignment;
-            textComponent.enableWordWrapping = false;
+            textComponent.textWrappingMode = TextWrappingModes.NoWrap;
             textComponent.overflowMode = TextOverflowModes.Ellipsis;
             textComponent.raycastTarget = false;
             return textComponent;

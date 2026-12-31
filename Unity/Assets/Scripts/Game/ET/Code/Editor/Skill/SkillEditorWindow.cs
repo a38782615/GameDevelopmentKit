@@ -281,7 +281,7 @@ namespace ET.Client.Editor
             };
             panel.Add(header);
 
-            treeView = new SkillAssetTreeView(new TreeViewState());
+            treeView = new SkillAssetTreeView(new TreeViewState<int>());
             treeView.OnFileSelected += LoadGraphFromPath;
 
             // 创建滚动容器

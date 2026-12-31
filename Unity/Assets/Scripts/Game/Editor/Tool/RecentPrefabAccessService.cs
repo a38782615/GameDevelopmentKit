@@ -114,9 +114,9 @@ namespace Game.Editor
         }
 
         [OnOpenAsset(-200)]
-        private static bool OnOpenAsset(int instanceId, int line)
+        private static bool OnOpenAsset(EntityId entityId, int line)
         {
-            string assetPath = AssetDatabase.GetAssetPath(instanceId);
+            string assetPath = AssetDatabase.GetAssetPath(entityId);
             if (!IsPrefabPath(assetPath))
             {
                 return false;

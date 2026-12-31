@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace ET.Client.Editor
 {
-    public class SkillAssetTreeView : TreeView
+    public class SkillAssetTreeView : TreeView<int>
     {
         public static string RootPath = "Assets/Res/Editor/Skill/SkillAsset";
         public event Action<string> OnFileSelected;
@@ -16,7 +16,7 @@ namespace ET.Client.Editor
         private Dictionary<int, string> idToPathMap = new Dictionary<int, string>();
         private int currentId = 1;
 
-        public SkillAssetTreeView(TreeViewState state) : base(state)
+        public SkillAssetTreeView(TreeViewState<int> state) : base(state)
         {
             showAlternatingRowBackgrounds = false;
             showBorder = true;
@@ -24,7 +24,7 @@ namespace ET.Client.Editor
             Reload();
         }
 
-        protected override bool CanMultiSelect(TreeViewItem item)
+        protected override bool CanMultiSelect(TreeViewItem<int> item)
         {
             return true;
         }
@@ -35,12 +35,12 @@ namespace ET.Client.Editor
             Reload();
         }
 
-        protected override TreeViewItem BuildRoot()
+        protected override TreeViewItem<int> BuildRoot()
         {
             idToPathMap.Clear();
             currentId = 1;
 
-            var root = new TreeViewItem { id = 0, depth = -1, displayName = "Root" };
+            var root = new TreeViewItem<int> { id = 0, depth = -1, displayName = "Root" };
 
             if (!Directory.Exists(RootPath))
             {
@@ -48,7 +48,7 @@ namespace ET.Client.Editor
                 AssetDatabase.Refresh();
             }
 
-            var rootFolder = new TreeViewItem
+            var rootFolder = new TreeViewItem<int>
             {
                 id = currentId++,
                 depth = 0,
@@ -67,7 +67,7 @@ namespace ET.Client.Editor
             return root;
         }
 
-        private void BuildTreeRecursive(string path, TreeViewItem parent, int depth)
+        private void BuildTreeRecursive(string path, TreeViewItem<int> parent, int depth)
         {
             var directories = Directory.GetDirectories(path)
                 .OrderBy(d => Path.GetFileName(d))
@@ -88,7 +88,7 @@ namespace ET.Client.Editor
             foreach (var dir in directories)
             {
                 var dirName = Path.GetFileName(dir);
-                var item = new TreeViewItem
+                var item = new TreeViewItem<int>
                 {
                     id = currentId++,
                     depth = depth,
@@ -103,7 +103,7 @@ namespace ET.Client.Editor
             foreach (var fileInfo in sortedFiles)
             {
                 var fileName = Path.GetFileNameWithoutExtension(fileInfo.Path);
-                var item = new TreeViewItem
+                var item = new TreeViewItem<int>
                 {
                     id = currentId++,
                     depth = depth,

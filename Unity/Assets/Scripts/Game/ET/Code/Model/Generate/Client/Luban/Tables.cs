@@ -41,8 +41,8 @@ public partial class Tables
     {
         TablesMemory.BeginRecord();
 
-        _tables = new System.Collections.Generic.Dictionary<string, IDataTable>(4);
-        var loadTasks = new System.Collections.Generic.List<Cysharp.Threading.Tasks.UniTask>(4);
+        _tables = new System.Collections.Generic.Dictionary<string, IDataTable>(20);
+        var loadTasks = new System.Collections.Generic.List<Cysharp.Threading.Tasks.UniTask>(20);
 
         DTScene = new DTScene(() => loader("dtscene"));
         loadTasks.Add(DTScene.LoadAsync());

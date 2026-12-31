@@ -342,7 +342,7 @@ namespace ET.Client
 
         private static UIWidgetSkillItem GetOrCreateSkillCell(this UIFormSkill self, MonoUISkillItem item)
         {
-            int instanceId = item.gameObject.GetInstanceID();
+            EntityId instanceId = item.gameObject.GetEntityId();
             if (self.SkillCellMap.TryGetValue(instanceId, out EntityRef<UIWidgetSkillItem> cellRef))
             {
                 UIWidgetSkillItem current = cellRef.As();
@@ -360,7 +360,7 @@ namespace ET.Client
                 return attachedCell;
             }
 
-            UIWidgetSkillItem cell = self.AddChildUIWidgetWithId<UIWidgetSkillItem>(item, instanceId);
+            UIWidgetSkillItem cell = self.AddChildUIWidgetWithId<UIWidgetSkillItem>(item, unchecked((long)instanceId.GetRawData()));
             self.SkillCellMap[instanceId] = cell;
             cell.TryDynamicOpen();
             return cell;
@@ -439,7 +439,7 @@ namespace ET.Client
                 return;
             }
 
-            self.DisposeSkillCell(item.gameObject.GetInstanceID());
+            self.DisposeSkillCell(item.gameObject.GetEntityId());
             UnityEngine.Object.Destroy(item.gameObject);
         }
 
@@ -453,7 +453,7 @@ namespace ET.Client
             self.SkillItems.Clear();
         }
 
-        private static void DisposeSkillCell(this UIFormSkill self, int instanceId)
+        private static void DisposeSkillCell(this UIFormSkill self, EntityId instanceId)
         {
             if (!self.SkillCellMap.Remove(instanceId, out EntityRef<UIWidgetSkillItem> cellRef))
             {

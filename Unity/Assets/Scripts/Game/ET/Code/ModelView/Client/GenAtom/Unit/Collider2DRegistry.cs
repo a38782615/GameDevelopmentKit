@@ -7,7 +7,7 @@ namespace ET.Client
     public static class Collider2DRegistry
     {
         [StaticField]
-        private static readonly Dictionary<int, EntityRef<Collider2DComponent>> ColliderMap = new();
+        private static readonly Dictionary<EntityId, EntityRef<Collider2DComponent>> ColliderMap = new();
 
         public static Collider2DComponent Get(Collider2D collider)
         {
@@ -16,7 +16,7 @@ namespace ET.Client
                 return null;
             }
 
-            return ColliderMap.TryGetValue(collider.GetInstanceID(), out EntityRef<Collider2DComponent> component)
+            return ColliderMap.TryGetValue(collider.GetEntityId(), out EntityRef<Collider2DComponent> component)
                 ? component.As()
                 : null;
         }
@@ -33,7 +33,7 @@ namespace ET.Client
                 return;
             }
 
-            int instanceId = collider.GetInstanceID();
+            EntityId instanceId = collider.GetEntityId();
             if (ColliderMap.TryGetValue(instanceId, out EntityRef<Collider2DComponent> current) && current.As() == component)
             {
                 return;
@@ -50,7 +50,7 @@ namespace ET.Client
                 return;
             }
 
-            foreach (int instanceId in component.ColliderInstanceIds)
+            foreach (EntityId instanceId in component.ColliderInstanceIds)
             {
                 if (ColliderMap.TryGetValue(instanceId, out EntityRef<Collider2DComponent> current) && current.As() == component)
                 {

@@ -864,7 +864,7 @@ namespace ET.Client
             textGenerator.font = textAtlas.FontAsset;
             textGenerator.fontSharedMaterial = textAtlas.FontAsset.material;
             textGenerator.alignment = TextAlignmentOptions.Center;
-            textGenerator.enableWordWrapping = false;
+            textGenerator.textWrappingMode = TextWrappingModes.NoWrap;
             textGenerator.overflowMode = TextOverflowModes.Overflow;
             textGenerator.richText = false;
             textGenerator.text = string.Empty;
