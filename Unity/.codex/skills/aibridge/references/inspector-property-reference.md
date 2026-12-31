@@ -25,5 +25,5 @@ $values = (@{ 'm_AnchoredPosition.x' = 100; 'm_AnchoredPosition.y' = -40; 'm_Loc
 ```
 
 Use `assetPath + objectPath` for prefab asset editing. Prefer SerializedProperty paths over YAML text edits; YAML patching should only be a last-resort dry-run workflow.
-For prefab assets, prefer `componentName` or `componentIndex`; `componentInstanceId` is scene-only because prefab assets are loaded in a temporary editing stage.
+For prefab assets, prefer `componentName` or `componentIndex`; `componentEntityId` is scene-only because prefab assets are loaded in a temporary editing stage.
 Avoid inline complex `--json` in PowerShell; build a JSON variable for `--values` and escape embedded quotes for native EXE argument passing, or pipe JSON through stdin when the command supports it.

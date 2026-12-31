@@ -302,9 +302,9 @@ $CLI editor log --message "Hello" --logType Warning
 - Store short-lived Agent and script output under `.aibridge/tmp/`; do not write `tmp_*` or `tmp-*` files to `.aibridge/`
 
 **Project Version**:
-- Current Unity version: 6000.3.17f1
+- Current Unity version: 6000.7.1f1
 - Current C# language requirement: compatible with C# 9.0; do not use newer syntax
-- Object identity: prefer `--instanceId` on this Unity version; `--entityId` applies only on Unity 6000.4+
+- Object identity: prefer `--entityId` on this Unity version; `--instanceId` remains a wire-compatible alias and should not be recommended as the primary parameter
 
 **Current Capabilities**:
 - Project-side capabilities are authoritative in this Root Rule and installed workflow rules; do not call `$CLI harness status` for Code Index, Skill, or assistant enablement/freshness preflight. Optional diagnostic snapshot: `.aibridge/harness/capabilities.json`. Selected assistants: codex. Skill root: .codex/skills. Code Index: disabled. External agent/sub-agent capability: unknown to Unity

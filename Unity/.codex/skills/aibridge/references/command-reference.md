@@ -121,7 +121,7 @@ $CLI editor get_state
 
 ```bash
 $CLI gameobject create --name "Cube" --primitiveType Cube [--parentPath "Parent"]
-$CLI gameobject destroy --path "Cube" [--instanceId 12345]
+$CLI gameobject destroy --path "Cube" [--entityId 12345]
 $CLI gameobject find --name "Player" [--tag "Enemy"] [--withComponent "BoxCollider"] [--maxResults 10]
 $CLI gameobject set_active --path "Player" --active false [--toggle true]
 $CLI gameobject rename --path "OldName" --newName "NewName"
@@ -159,14 +159,14 @@ $CLI input click --path "Canvas/StartButton"
 $CLI input click_at --x 960 --y 540
 $CLI input click_pct --x 0.5 --y 0.5
 $CLI input drag --path "Canvas/Item" --toPath "Canvas/Slot" --frames 12
-$CLI input long_press --instanceId 12345 --duration-ms 800
+$CLI input long_press --entityId 12345 --duration-ms 800
 ```
 
 **Actions:**
-- `click`: click a GameObject by `--path` or `--instanceId`
+- `click`: click a GameObject by `--path` or `--entityId`
 - `click_at`: click screen coordinates with `--x` and `--y`
 - `click_pct`: click normalized Unity screen coordinates with `--x` and `--y` in `[0, 1]`; origin is always bottom-left
-- `drag`: drag from `--path`/`--instanceId` to `--toPath`/`--toInstanceId` or `--toX --toY`
+- `drag`: drag from `--path`/`--entityId` to `--toPath`/`--toEntityId` or `--toX --toY`
 - `long_press`: hold a target for `--duration-ms` milliseconds
 
 Recommended flow: `editor play` -> `scene get_hierarchy` -> `input click` -> `get_logs --logType Error` -> `screenshot game` -> `editor stop`.
@@ -207,7 +207,7 @@ $CLI screenshot gif --frameCount 100 --fps 25 --scale 0.5 --colorCount 128
 
 **Editor Window Parameters:**
 
-Use `--target editor|active`, or filter with `--windowType`, `--title`, and `--instanceId`/`--instanceId`. Type and title filters may be combined. Add `--instanceId`/`--instanceId` when multiple windows match.
+Use `--target editor|active`, or filter with `--windowType`, `--title`, and `--entityId`/`--entityId`. Type and title filters may be combined. Add `--entityId`/`--entityId` when multiple windows match.
 
 **Scene View Parameters:**
 
@@ -264,9 +264,9 @@ $CLI transform set_rotation --path "Player" --x 0 --y 90 --z 0
 $CLI transform set_scale --path "Player" --x 2 --y 2 --z 2 [--uniform 2]
 $CLI transform set_parent --path "Child" --parentPath "Parent"
 $CLI transform look_at --path "Player" --targetPath "Enemy"
-$CLI transform look_at --path "Player" --targetInstanceId 12345
+$CLI transform look_at --path "Player" --targetEntityId 12345
 $CLI transform look_at --path "Player" --targetX 0 --targetY 0 --targetZ 10
-# look_at 目标参数三选一：--targetPath / --targetInstanceId / --targetX --targetY --targetZ
+# look_at 目标参数三选一：--targetPath / --targetEntityId / --targetX --targetY --targetZ
 $CLI transform reset --path "Player"
 $CLI transform set_sibling_index --path "Child" --index 0 [--first true] [--last true]
 ```

@@ -105,6 +105,13 @@ namespace ET.Client
         {
             var transform = self.transform;
             transform.gameObject.SetActive(true);
+            
+            DRItems itemConfig = self.Data == null ? null : Tables.Instance.DTItems.GetOrDefault(self.Data.ConfigId);
+
+            var name = self.transform.Find("Name").GetComponent<UXTextMeshPro>();
+            name.text = itemConfig == null ? string.Empty : LocalizationHelper.GetString(itemConfig.Name) ?? string.Empty;
+
+
             var c = transform.Find("Count").GetComponent<UXTextMeshPro>();
             c.text = self.Data.Count.ToString();
 
