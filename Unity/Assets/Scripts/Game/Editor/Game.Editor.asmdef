@@ -21,13 +21,13 @@
         "Coffee.UnmaskForUGUI",
         "ZString",
         "Leihuo.UXTools.Runtime",
-        "SocoTool.Editor",
-        "SocoTool",
         "Leihuo.UXTools.Editor.Common",
-        "AgentBridge.Editor",
+        "Unity.Pipeline.Attributes",
+        "Unity.Pipeline",
         "Leihuo.UXTools.Editor",
         "CodeBind.Editor",
-        "StateController"
+        "StateController",
+        "LoopScrollRect.Editor"
     ],
     "includePlatforms": [
         "Editor"

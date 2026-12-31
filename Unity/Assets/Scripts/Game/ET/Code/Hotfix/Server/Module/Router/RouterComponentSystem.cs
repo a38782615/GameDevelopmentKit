@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Net;
-using System.Net.Sockets;
-using System.Runtime.InteropServices;
 
 namespace ET.Server
 {
@@ -13,15 +11,19 @@ namespace ET.Server
         [EntitySystem]
         private static void Awake(this RouterComponent self, IPEndPoint outerAddress, string innerIP)
         {
-            self.OuterUdp = new UdpTransport(outerAddress);
+#if UNITY_WEBGL
+            self.OuterTcp = new WebSocketTransport(outerAddress);
+#else
             self.OuterTcp = new TcpTransport(outerAddress);
+            self.OuterUdp = new UdpTransport(outerAddress);
+#endif
             self.InnerSocket = new UdpTransport(new IPEndPoint(IPAddress.Parse(innerIP), 0));
         }
-        
+
         [EntitySystem]
         private static void Destroy(this RouterComponent self)
         {
-            self.OuterUdp.Dispose();
+            self.OuterUdp?.Dispose();
             self.OuterTcp.Dispose();
             self.InnerSocket.Dispose();
             self.IPEndPoint = null;
@@ -30,7 +32,7 @@ namespace ET.Server
         [EntitySystem]
         private static void Update(this RouterComponent self)
         {
-            self.OuterUdp.Update();
+            self.OuterUdp?.Update();
             self.OuterTcp.Update();
             self.InnerSocket.Update();
             long timeNow = TimeInfo.Instance.ClientNow();
@@ -55,7 +57,7 @@ namespace ET.Server
         // 接收tcp消息
         private static void RecvOuterTcp(this RouterComponent self, long timeNow)
         {
-            while (self.OuterTcp != null && self.OuterTcp.Available() > 0)
+            while (self.OuterTcp != null && self.OuterTcp.Available())
             {
                 try
                 {
@@ -72,7 +74,7 @@ namespace ET.Server
         // 接收udp消息
         private static void RecvOuterUdp(this RouterComponent self, long timeNow)
         {
-            while (self.OuterUdp != null && self.OuterUdp.Available() > 0)
+            while (self.OuterUdp != null && self.OuterUdp.Available())
             {
                 try
                 {
@@ -126,7 +128,7 @@ namespace ET.Server
 
         private static void RecvInner(this RouterComponent self, long timeNow)
         {
-            while (self.InnerSocket != null && self.InnerSocket.Available() > 0)
+            while (self.InnerSocket != null && self.InnerSocket.Available())
             {
                 try
                 {

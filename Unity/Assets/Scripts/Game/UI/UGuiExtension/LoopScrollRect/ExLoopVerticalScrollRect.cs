@@ -15,18 +15,19 @@ namespace Game
     public class ExLoopVerticalScrollRect : LoopVerticalScrollRect, LoopScrollPrefabSource, LoopScrollDataSource
     {
         [SerializeField]
-        [OnValueChanged("OnItemTemplateChanged")]
+#if UNITY_EDITOR
+        [OnValueChanged(nameof(OnItemTemplateChanged))]
+#endif
         private GameObject m_ItemTemplate;
 
         private int m_NumItems;
         private readonly Stack<Transform> m_ItemPool = new Stack<Transform>();
 
-        [IgnorePropertyDeclaration]
+#pragma warning disable ET0502
         public Action<int, Transform> itemRenderer { set; private get; }
 
         [ShowInInspector]
         [DisableInEditorMode]
-        [IgnorePropertyDeclaration]
         public int numItems
         {
             set
@@ -37,6 +38,7 @@ namespace Game
             }
             get => m_NumItems;
         }
+#pragma warning restore ET0502
 
         public void Refresh()
         {
@@ -79,15 +81,21 @@ namespace Game
         }
 
 #if UNITY_EDITOR
-        [IgnoreLogMethod]
+#pragma warning disable ET0505
         private void OnItemTemplateChanged()
         {
+            if (content == null)
+            {
+                Debug.LogError($"LoopScrollRect '{this.name}' content is null.");
+                return;
+            }
             if (m_ItemTemplate != null && m_ItemTemplate.transform.parent != content)
             {
                 Debug.LogError($"Item template must be a child of LoopScrollRect '{this.name}' content.");
                 m_ItemTemplate = null;
             }
         }
+#pragma warning restore ET0505
 #endif
     }
 }

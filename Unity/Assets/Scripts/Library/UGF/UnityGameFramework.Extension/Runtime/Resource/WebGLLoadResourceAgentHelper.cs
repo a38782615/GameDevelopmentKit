@@ -9,6 +9,9 @@ using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using UnityGameFramework.Runtime;
 using Utility = GameFramework.Utility;
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+using WeChatWASM;
+#endif
 
 namespace UnityGameFramework.Extension
 {
@@ -17,6 +20,7 @@ namespace UnityGameFramework.Extension
     /// </summary>
     public class WebGLLoadResourceAgentHelper : LoadResourceAgentHelperBase, IDisposable
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
         private ResourceComponent m_ResourceComponent = null;
 
         private ResourceComponent GetResourceComponent()
@@ -27,6 +31,7 @@ namespace UnityGameFramework.Extension
             }
             return m_ResourceComponent;
         }
+#endif
 
         private string m_FileFullPath = null;
         private string m_FileName = null;
@@ -36,6 +41,7 @@ namespace UnityGameFramework.Extension
         private bool m_Disposed = false;
 #if UNITY_5_4_OR_NEWER
         private UnityWebRequest m_UnityWebRequest = null;
+        private UnityWebRequest m_AssetBundleWebRequest = null;
 #else
         private WWW m_WWW = null;
 #endif
@@ -154,6 +160,21 @@ namespace UnityGameFramework.Extension
             }
 
             m_FileFullPath = fullPath;
+#if UNITY_WEBGL && !UNITY_EDITOR
+#if WEIXINMINIGAME || UNITY_WECHATMINIGAME
+            m_AssetBundleWebRequest = WXAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(fullPath));
+            m_AssetBundleWebRequest.disposeDownloadHandlerOnDispose = false;
+            m_AssetBundleWebRequest.SendWebRequest();
+            return;
+#else
+            if (GetResourceComponent().ResourceMode == ResourceMode.Package)
+            {
+                m_AssetBundleWebRequest = UnityWebRequestAssetBundle.GetAssetBundle(Utility.Path.GetRemotePath(fullPath));
+                m_AssetBundleWebRequest.SendWebRequest();
+                return;
+            }
+#endif
+#endif
             m_FileAssetBundleCreateRequest = AssetBundle.LoadFromFileAsync(fullPath);
         }
 
@@ -344,6 +365,11 @@ namespace UnityGameFramework.Extension
             m_LastProgress = 0f;
 
 #if UNITY_5_4_OR_NEWER
+            if (m_AssetBundleWebRequest != null)
+            {
+                m_AssetBundleWebRequest.Dispose();
+                m_AssetBundleWebRequest = null;
+            }
             if (m_UnityWebRequest != null)
             {
                 m_UnityWebRequest.Dispose();
@@ -386,6 +412,11 @@ namespace UnityGameFramework.Extension
             if (disposing)
             {
 #if UNITY_5_4_OR_NEWER
+                if (m_AssetBundleWebRequest != null)
+                {
+                    m_AssetBundleWebRequest.Dispose();
+                    m_AssetBundleWebRequest = null;
+                }
                 if (m_UnityWebRequest != null)
                 {
                     m_UnityWebRequest.Dispose();
@@ -407,6 +438,7 @@ namespace UnityGameFramework.Extension
         {
 #if UNITY_5_4_OR_NEWER
             UpdateUnityWebRequest();
+            UpdateAssetBundleWebRequest();
 #else
             UpdateWWW();
 #endif
@@ -417,6 +449,46 @@ namespace UnityGameFramework.Extension
         }
 
 #if UNITY_5_4_OR_NEWER
+        private void UpdateAssetBundleWebRequest()
+        {
+            if (m_AssetBundleWebRequest != null)
+            {
+                if (m_AssetBundleWebRequest.isDone)
+                {
+                    string error = m_AssetBundleWebRequest.error;
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+                    DownloadHandlerWXAssetBundle downloadHandler = m_AssetBundleWebRequest.downloadHandler as DownloadHandlerWXAssetBundle;
+                    AssetBundle bundle = downloadHandler != null ? downloadHandler.assetBundle : null;
+#else
+                    AssetBundle bundle = string.IsNullOrEmpty(error) ? DownloadHandlerAssetBundle.GetContent(m_AssetBundleWebRequest) : null;
+#endif
+                    m_AssetBundleWebRequest.Dispose();
+                    m_AssetBundleWebRequest = null;
+                    m_LastProgress = 0f;
+
+                    if (bundle != null)
+                    {
+                        var completeArgs = LoadResourceAgentHelperReadFileCompleteEventArgs.Create(bundle);
+                        m_LoadResourceAgentHelperReadFileCompleteEventHandler(this, completeArgs);
+                        ReferencePool.Release(completeArgs);
+                    }
+                    else
+                    {
+                        var errorArgs = LoadResourceAgentHelperErrorEventArgs.Create(LoadResourceStatus.NotExist, Utility.Text.Format("Can not load asset bundle '{0}': {1}", m_FileFullPath, error ?? "Invalid AssetBundle."));
+                        m_LoadResourceAgentHelperErrorEventHandler(this, errorArgs);
+                        ReferencePool.Release(errorArgs);
+                    }
+                }
+                else if (m_AssetBundleWebRequest.downloadProgress != m_LastProgress)
+                {
+                    m_LastProgress = m_AssetBundleWebRequest.downloadProgress;
+                    var updateArgs = LoadResourceAgentHelperUpdateEventArgs.Create(LoadResourceProgress.ReadResource, m_LastProgress);
+                    m_LoadResourceAgentHelperUpdateEventHandler(this, updateArgs);
+                    ReferencePool.Release(updateArgs);
+                }
+            }
+        }
+
         private void UpdateUnityWebRequest()
         {
             if (m_UnityWebRequest != null)
