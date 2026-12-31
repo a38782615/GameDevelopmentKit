@@ -1,0 +1,21 @@
+{
+    "name": "TextMeshPro.Extension.Editor",
+    "rootNamespace": "TMPro.Extension.Editor",
+    "references": [
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor",
+        "UnityGameFramework.Editor",
+        "UnityGameFramework.Extension.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

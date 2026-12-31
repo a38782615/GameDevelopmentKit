@@ -493,6 +493,8 @@
       <Asset Guid="f518ec686ffb0e0468ad0287abe0714a" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="f5a85bf9d9006a44e9aae59c2350c247" ResourceName="UI.UXTool" />
       <Asset Guid="f70e923556671c342bc5e63845a6abfa" ResourceName="Res/UI/UIPrefab/Button" />
+      <Asset Guid="f676ff82187a5b24d97ce6ad90ddb85e" ResourceName="Auto/Launcher" />
+      <Asset Guid="f7389a115b7e48a4f917e080a4c4273c" ResourceName="HybridCLR" />
       <Asset Guid="f7a0edd8631d02a4482c8ccc87322d35" ResourceName="UI.UXTool" />
       <Asset Guid="f8cc44360daf08d4bb969b815be4bc7a" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="f9a96a7bfdc8a144a8df88c0b55085fd" ResourceName="Res/UI/UISprite/SkillIcon" />

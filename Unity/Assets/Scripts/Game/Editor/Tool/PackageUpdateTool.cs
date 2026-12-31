@@ -144,15 +144,13 @@ namespace Game.Editor
 
                 if (package.source == PackageSource.Registry)
                 {
-                    string targetVersion = package.versions?.latestCompatible;
-                    if (!string.IsNullOrEmpty(targetVersion) && targetVersion == package.version)
+                    string targetVersion = GetPreferredVersion(package.versions?.compatible);
+                    if (string.IsNullOrEmpty(targetVersion) || targetVersion == package.version)
                     {
                         continue;
                     }
 
-                    string identifier = string.IsNullOrEmpty(targetVersion)
-                        ? package.name
-                        : $"{package.name}@{targetVersion}";
+                    string identifier = $"{package.name}@{targetVersion}";
                     updates.Add(new PackageUpdate(package.name, identifier));
                     continue;
                 }
@@ -165,6 +163,39 @@ namespace Game.Editor
 
             updates.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal));
             return updates;
+        }
+
+        private static string GetPreferredVersion(string[] compatibleVersions)
+        {
+            if (compatibleVersions == null)
+            {
+                return null;
+            }
+
+            string latestPrerelease = null;
+            // UPM lists compatible versions in ascending order.
+            for (int i = compatibleVersions.Length - 1; i >= 0; i--)
+            {
+                string version = compatibleVersions[i];
+                if (string.IsNullOrEmpty(version))
+                {
+                    continue;
+                }
+                if (IsStableVersion(version))
+                {
+                    return version;
+                }
+                latestPrerelease ??= version;
+            }
+
+            return latestPrerelease;
+        }
+
+        private static bool IsStableVersion(string version)
+        {
+            int prereleaseIndex = version.IndexOf('-');
+            int metadataIndex = version.IndexOf('+');
+            return prereleaseIndex < 0 || (metadataIndex >= 0 && prereleaseIndex > metadataIndex);
         }
 
         private static Dictionary<string, string> LoadManifestDependencies()

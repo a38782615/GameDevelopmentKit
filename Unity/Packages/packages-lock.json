@@ -21,7 +21,7 @@
         "com.unity.collections": "1.5.1",
         "com.unity.mathematics": "1.0.1"
       },
-      "hash": "ab6e92bfe78ff911def2fd3c4e9c79bb5a186946"
+      "hash": "a20496a3f4a4778ad08380fd69ecf6d7689d93ea"
     },
     "com.annulusgames.lit-motion.animation": {
       "version": "https://github.com/AnnulusGames/LitMotion.git?path=src/LitMotion/Assets/LitMotion.Animation",
@@ -30,14 +30,14 @@
       "dependencies": {
         "com.annulusgames.lit-motion": "2.0.0"
       },
-      "hash": "ab6e92bfe78ff911def2fd3c4e9c79bb5a186946"
+      "hash": "a20496a3f4a4778ad08380fd69ecf6d7689d93ea"
     },
     "com.code-philosophy.hybridclr": {
       "version": "https://github.com/focus-creative-games/hybridclr_unity.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "ca7f87b6a72f3739f99a5ad0c957c7aae0cbd922"
+      "hash": "9abb5d12ef71c9bf1b4035cb99e28d2fc0219dad"
     },
     "com.coffee.softmask-for-ugui": {
       "version": "https://github.com/mob-sakai/SoftMaskForUGUI.git?path=Packages/src",
@@ -46,7 +46,7 @@
       "dependencies": {
         "com.unity.ugui": "1.0.0"
       },
-      "hash": "94ef3ada02ea62a8290bd8ce9d3f572edbdcd007"
+      "hash": "28eae66cb37c4bcd9a5bcfaa740789973a775ab3"
     },
     "com.coffee.ui-effect": {
       "version": "https://github.com/mob-sakai/UIEffect.git?path=Packages/src",
@@ -55,7 +55,7 @@
       "dependencies": {
         "com.unity.ugui": "1.0.0"
       },
-      "hash": "1f4427c3d5d249534dba69d8c53acafb5d5fbd7f"
+      "hash": "c71b012cdf072cb91ee23302faaffc6194b33b6f"
     },
     "com.coffee.ui-particle": {
       "version": "https://github.com/mob-sakai/ParticleEffectForUGUI.git",
@@ -65,7 +65,7 @@
         "com.unity.ugui": "1.0.0",
         "com.unity.modules.particlesystem": "1.0.0"
       },
-      "hash": "5a305705f84549e50223d897bb95495edd78bf1a"
+      "hash": "d3d52f0ba9eff5e170cbea967154709965d1d61e"
     },
     "com.coffee.unmask": {
       "version": "https://github.com/mob-sakai/UnmaskForUGUI.git",
@@ -82,18 +82,18 @@
       "hash": "27409d4524ef73afee2a01beca54d4f1090c9644"
     },
     "com.cysharp.unitask": {
-      "version": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.10",
+      "version": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "7c0f199fe0d3fc528024488ccd671e6c7b27745b"
+      "hash": "a77a1b4a89824fb6df293099de3060daf2a432c1"
     },
     "com.cysharp.zstring": {
       "version": "https://github.com/Cysharp/ZString.git?path=src/ZString.Unity/Assets/Scripts/ZString",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "604dc1eb5ada260a7be546d3d647482dc5bd0578"
+      "hash": "b9c1d8a8a10d37f344b63384d3c44ed814fda1d7"
     },
     "com.psygames.unitywebsocket": {
       "version": "https://github.com/psygames/UnityWebSocket.git#upm",
@@ -186,7 +186,7 @@
     },
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.6",
-      "depth": 2,
+      "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
@@ -196,6 +196,20 @@
       "depth": 0,
       "source": "registry",
       "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.pipeline": {
+      "version": "1.1.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.test-framework": "1.1.33",
+        "com.unity.nuget.mono-cecil": "1.11.6",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0",
+        "com.unity.nuget.newtonsoft-json": "3.0.2"
+      },
       "url": "https://packages.unity.com"
     },
     "com.unity.profiling.core": {
@@ -235,7 +249,11 @@
       }
     },
     "com.unity.scriptablebuildpipeline": {
+<<<<<<< HEAD
       "version": "4.0.3",
+=======
+      "version": "4.0.4",
+>>>>>>> develop
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -288,6 +306,13 @@
         "com.unity.modules.imgui": "1.0.0"
       }
     },
+    "com.xw.remote-execution": {
+      "version": "https://github.com/XuToWei/UnityRemoteExecution.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "bb734bddf2908c8b5c0ba338b7c124fe352204fe"
+    },
     "com.yasirkula.inspectplus": {
       "version": "https://github.com/yasirkula/UnityInspectPlus.git",
       "depth": 0,
@@ -300,7 +325,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "ec8421f717664d75493e7132cbe16f2cfdbbf946"
+      "hash": "2d461b975725f4713aee5eb3857661e361ab8d27"
     },
     "me.qiankanglai.loopscrollrect": {
       "version": "https://github.com/qiankanglai/LoopScrollRect.git",
@@ -309,14 +334,14 @@
       "dependencies": {
         "com.unity.ugui": "1.0.0"
       },
-      "hash": "cb18906158c4ddcef902e23fe84e0c275cd6da04"
+      "hash": "23726aa9e73c337eaa16bb2ea3cca1fd4c9bae6d"
     },
     "me.xw.codebind": {
       "version": "https://github.com/XuToWei/CodeBind.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "2692bed575f6b329f60a0a3270e5c7bc2551010e"
+      "hash": "f5fc57d8cce86e2e37e622b475bad9f247d0c986"
     },
     "me.xw.protobufunity": {
       "version": "https://github.com/XuToWei/Protobuf-Unity.git",
@@ -330,31 +355,21 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "fed988d65d0392897dd2084db32f01536c6c193f"
+      "hash": "d2de4560cf6938d511e0d31962f436053c594561"
     },
     "me.xw.statecontroller": {
       "version": "https://github.com/XuToWei/StateController.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "96d019fe7e0ffff29eab17e77f9684a042c5db95"
+      "hash": "dc420338450a62bb9cd1883fbc8ead7e155e0633"
     },
     "me.xw.toolbarextension": {
       "version": "https://github.com/XuToWei/ToolbarExtension.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "ecb4645d33e69f481cf70ceb2eec385ff89c5287"
-    },
-    "me.xw.unityagentbridge": {
-      "version": "https://github.com/XuToWei/UnityAgentBridge.git?path=Unity",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {
-        "com.unity.nuget.newtonsoft-json": "3.2.1",
-        "com.unity.test-framework": "1.1.33"
-      },
-      "hash": "694dcc2e4f6283288261215f2fb897d2371e0648"
+      "hash": "81d680ae8df5cf0b4d352b13a3ef8ff01d7221d2"
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

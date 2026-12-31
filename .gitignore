@@ -61,7 +61,6 @@ Server/.DS_Store
 Publish/
 
 /Unity/HybridCLRData
-global.json
 Unity/ProjectSettings/EditorBuildSettings.asset
 Unity/ProjectSettings/EditorBuildSettings.asset
 
@@ -78,3 +77,4 @@ Unity/Assets/Res/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.ass
 Unity/Assets/_Recovery*
 Unity/Assets/Res/Editor/URP/DefaultVolumeProfile.asset
 Unity/Assets/Res/Font/MaShanZheng-RegularSDF.asset
+Unity/.aibridge
