@@ -66,3 +66,6 @@ Unity/ProjectSettings/EditorBuildSettings.asset
 
 /Unity/Assets/StreamingAssets/*
 nul
+Unity/.aibridge
+Unity/.vscode
+Unity/Unity.slnx
