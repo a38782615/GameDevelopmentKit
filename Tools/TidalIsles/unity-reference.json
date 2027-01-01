@@ -1,0 +1,81 @@
+{
+  "Cases": [
+    {
+      "Seed": 731952,
+      "Grid": 2674705379,
+      "Items": 3782524560,
+      "Count": 5947,
+      "Islands": 24,
+      "Breakers": 595,
+      "Swells": 782,
+      "Glints": 11784,
+      "Details": 58326
+    },
+    {
+      "Seed": 0,
+      "Grid": 912512324,
+      "Items": 805248776,
+      "Count": 5694,
+      "Islands": 24,
+      "Breakers": 576,
+      "Swells": 810,
+      "Glints": 12169,
+      "Details": 55595
+    },
+    {
+      "Seed": 1,
+      "Grid": 933766511,
+      "Items": 3025625964,
+      "Count": 5505,
+      "Islands": 24,
+      "Breakers": 543,
+      "Swells": 906,
+      "Glints": 12400,
+      "Details": 53897
+    },
+    {
+      "Seed": 999999999,
+      "Grid": 3058901832,
+      "Items": 4244884984,
+      "Count": 5712,
+      "Islands": 24,
+      "Breakers": 572,
+      "Swells": 786,
+      "Glints": 12075,
+      "Details": 55797
+    },
+    {
+      "Seed": 90091,
+      "Grid": 3337710029,
+      "Items": 3456789250,
+      "Count": 5511,
+      "Islands": 24,
+      "Breakers": 547,
+      "Swells": 841,
+      "Glints": 12366,
+      "Details": 53498
+    },
+    {
+      "Seed": 123456,
+      "Grid": 2691612573,
+      "Items": 3417992274,
+      "Count": 5877,
+      "Islands": 24,
+      "Breakers": 569,
+      "Swells": 814,
+      "Glints": 12215,
+      "Details": 55283
+    },
+    {
+      "Seed": 650248,
+      "Grid": 1150098106,
+      "Items": 1504523217,
+      "Count": 5273,
+      "Islands": 24,
+      "Breakers": 527,
+      "Swells": 884,
+      "Glints": 12673,
+      "Details": 52434
+    }
+  ]
+}

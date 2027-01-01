@@ -1,0 +1,306 @@
+using System;
+using System.IO;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ET.Client
+{
+    public static class TidalInputSystem
+    {
+        internal static void ReadInput(this TidalMapView view, float dt)
+        {
+            TidalControls ui = view.Controls;
+            if (ui.Notice != null && UnityEngine.Time.unscaledTime > ui.NoticeUntil)
+            {
+                ui.Notice = null;
+                view.HudDirty = true;
+            }
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && !keyboard.ctrlKey.isPressed && !keyboard.altKey.isPressed)
+            {
+                view.Keys(keyboard, dt);
+            }
+
+            Touchscreen screen = Touchscreen.current;
+            if (screen != null && (screen.primaryTouch.press.isPressed || screen.primaryTouch.press.wasReleasedThisFrame))
+            {
+                int count = 0;
+                Vector2 first = default, second = default;
+                foreach (var touch in screen.touches)
+                {
+                    if (!touch.press.isPressed) continue;
+                    if (count++ == 0) first = touch.position.ReadValue();
+                    else
+                    {
+                        second = touch.position.ReadValue();
+                        break;
+                    }
+                }
+                if (count > 1 && ui.Dialog == TidalAction.None)
+                {
+                    float distance = Mathf.Max(2, Vector2.Distance(first, second));
+                    Vector2 center = (first + second) * .5f;
+                    if (ui.Pinch > 0) view.ZoomAt(new Vector2(center.x, view.Height - center.y), distance / ui.Pinch);
+                    ui.Pinch = distance;
+                    ui.Pressed = ui.Dragging = false;
+                    return;
+                }
+                ui.Pinch = 0;
+                var primary = screen.primaryTouch;
+                view.Pointer(primary.position.ReadValue(), primary.press.wasPressedThisFrame, primary.press.wasReleasedThisFrame, 0, true);
+                return;
+            }
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return;
+            view.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame,
+                mouse.scroll.ReadValue().y, false);
+        }
+
+        private static void Keys(this TidalMapView view, Keyboard keys, float dt)
+        {
+            TidalControls ui = view.Controls;
+            if (ui.Dialog != TidalAction.None)
+            {
+                if (keys.escapeKey.wasPressedThisFrame) view.Act(TidalAction.Close);
+                if (ui.Dialog != TidalAction.Seed) return;
+                for (int n = 0; n <= 9; n++)
+                {
+                    Key digit = n == 0 ? Key.Digit0 : (Key)((int)Key.Digit1 + n - 1);
+                    Key pad = n == 0 ? Key.Numpad0 : (Key)((int)Key.Numpad1 + n - 1);
+                    if (!keys[digit].wasPressedThisFrame && !keys[pad].wasPressedThisFrame) continue;
+                    if (ui.ReplaceSeed) ui.SeedText = string.Empty;
+                    ui.ReplaceSeed = false;
+                    if (ui.SeedText.Length < 9) ui.SeedText = $"{ui.SeedText}{n}";
+                    view.HudDirty = true;
+                }
+                if (keys.backspaceKey.wasPressedThisFrame || keys.deleteKey.wasPressedThisFrame)
+                {
+                    ui.SeedText = ui.ReplaceSeed || ui.SeedText.Length == 0 ? string.Empty : ui.SeedText.Substring(0, ui.SeedText.Length - 1);
+                    ui.ReplaceSeed = false;
+                    view.HudDirty = true;
+                }
+                if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) view.Act(TidalAction.Build);
+                return;
+            }
+            if (keys.gKey.wasPressedThisFrame || (ui.Hidden && keys.escapeKey.wasPressedThisFrame))
+            {
+                ui.Hidden = !ui.Hidden;
+                ui.Hovered = ui.Chosen = -1;
+                view.MotionDirty = view.HudDirty = true;
+            }
+            else if (keys.escapeKey.wasPressedThisFrame) view.Act(TidalAction.Close);
+            if (keys.spaceKey.wasPressedThisFrame) view.Act(TidalAction.Pause);
+            if (keys.mKey.wasPressedThisFrame) view.Act(TidalAction.Overview);
+            if (keys.hKey.wasPressedThisFrame) view.Act(TidalAction.Home);
+            if (keys.eKey.wasPressedThisFrame) view.Act(TidalAction.Ecology);
+            if (keys.fKey.wasPressedThisFrame) view.Act(TidalAction.Full);
+            if (keys.slashKey.wasPressedThisFrame) view.Act(TidalAction.Guide);
+            if (keys.equalsKey.wasPressedThisFrame || keys.numpadPlusKey.wasPressedThisFrame) view.Act(TidalAction.ZoomIn);
+            if (keys.minusKey.wasPressedThisFrame || keys.numpadMinusKey.wasPressedThisFrame) view.Act(TidalAction.ZoomOut);
+            int dx = (keys.rightArrowKey.isPressed ? 1 : 0) - (keys.leftArrowKey.isPressed ? 1 : 0);
+            int dy = (keys.downArrowKey.isPressed ? 1 : 0) - (keys.upArrowKey.isPressed ? 1 : 0);
+            float step = 680 * dt / view.Zoom;
+            if (dx != 0 || dy != 0) view.Go(view.X + dx * step, view.Y + dy * step, view.Zoom);
+        }
+
+        private static void Pointer(this TidalMapView view, Vector2 raw, bool down, bool up, float wheel, bool touch)
+        {
+            TidalControls ui = view.Controls;
+            Vector2 p = ui.Pointer = new Vector2(raw.x, view.Height - raw.y);
+            bool inside = p.x >= 0 && p.x < view.Width && p.y >= 0 && p.y < view.Height;
+            int button = -1;
+            if (inside && (!ui.Hidden || ui.Dialog != TidalAction.None))
+            {
+                for (int i = ui.Buttons.Count - 1; i >= 0; i--)
+                {
+                    if (!ui.Buttons[i].Rect.Contains(p / view.UiScale)) continue;
+                    button = i;
+                    break;
+                }
+            }
+            if (ui.HoverButton != button)
+            {
+                ui.HoverButton = button;
+                view.HudDirty = true;
+            }
+            if (down && inside)
+            {
+                ui.Pressed = true;
+                ui.Dragging = false;
+                ui.Start = ui.Last = p;
+                ui.PressButton = button;
+            }
+            if (inside && wheel != 0 && button < 0 && ui.Dialog == TidalAction.None)
+                view.ZoomAt(p, Mathf.Exp(Mathf.Clamp(wheel, -240, 240) * .0016f));
+            if (ui.Pressed && ui.PressButton < 0 && ui.Dialog == TidalAction.None)
+            {
+                if ((p - ui.Start).sqrMagnitude > 16) ui.Dragging = true;
+                if (ui.Dragging && ui.Last != p)
+                {
+                    Vector2 delta = (ui.Last - p) / view.Scale();
+                    view.Go(view.X + delta.x, view.Y + delta.y, view.Zoom);
+                }
+                ui.Last = p;
+            }
+            if (up && ui.Pressed)
+            {
+                ui.Pressed = false;
+                if (!ui.Dragging && inside && button == ui.PressButton)
+                {
+                    if (button >= 0)
+                    {
+                        TidalHotspot target = ui.Buttons[button];
+                        view.Act(target.Action, target.Index);
+                    }
+                    else if (ui.Dialog == TidalAction.None)
+                    {
+                        Vector2 world = view.Position(p);
+                        if (view.Zoom <= .25f)
+                        {
+                            view.Go(world.x, world.y, .85f);
+                            ui.BeforeOverview = default;
+                        }
+                        else if (!ui.Hidden)
+                        {
+                            ui.Chosen = view.Hit(world);
+                            view.HudDirty = view.MotionDirty = true;
+                        }
+                    }
+                }
+                ui.Dragging = false;
+            }
+            int next = -1;
+            ui.HoverZone = -1;
+            if (inside && !touch && button < 0 && !ui.Dragging && !ui.Hidden && ui.Dialog == TidalAction.None && !view.CameraDirty)
+            {
+                Vector2 world = view.Position(p);
+                next = view.Hit(world);
+                if (ui.Ecology && Mathf.Abs(world.x) < TidalWorld.Width / 2 && Mathf.Abs(world.y) < TidalWorld.Height / 2)
+                    ui.HoverZone = view.World.Area[TidalSampling.Index(world.x, world.y)];
+            }
+            if (ui.Hovered != next)
+            {
+                ui.Hovered = next;
+                view.MotionDirty = true;
+            }
+        }
+
+        internal static void Act(this TidalMapView view, TidalAction action, int index = 0)
+        {
+            TidalControls ui = view.Controls;
+            Vector2 center = new Vector2(view.Width * .5f, view.Height * .5f);
+            view.HudDirty = view.MotionDirty = true;
+            switch (action)
+            {
+                case TidalAction.Home: view.Land(); break;
+                case TidalAction.Overview: view.ToggleOverview(); break;
+                case TidalAction.ZoomIn: view.ZoomAt(center, 1.25f); break;
+                case TidalAction.ZoomOut: view.ZoomAt(center, .8f); break;
+                case TidalAction.Pause: ui.Paused = !ui.Paused; break;
+                case TidalAction.Ecology:
+                    ui.Ecology = !ui.Ecology;
+                    ui.ExpandLegend = ui.Ecology;
+                    view.ClearFilter();
+                    break;
+                case TidalAction.ExpandLegend:
+                    ui.ExpandLegend = true;
+                    break;
+                case TidalAction.Zone: view.SelectZone(index); break;
+                case TidalAction.Species: view.SelectSpecies(index); break;
+                case TidalAction.Mini:
+                    ui.Chosen = -1;
+                    Vector2 local = ui.Pointer / view.UiScale - ui.MapRect.center;
+                    view.Go(local.x / ui.MapRect.width * TidalWorld.Width, local.y / ui.MapRect.height * TidalWorld.Height,
+                        Mathf.Max(.65f, view.Zoom));
+                    break;
+                case TidalAction.Close:
+                    if (ui.Dialog != TidalAction.None) ui.Dialog = TidalAction.None;
+                    else if (ui.Chosen >= 0) ui.Chosen = -1;
+                    else if (ui.Ecology && ui.ExpandLegend && view.Zoom <= .25f) ui.ExpandLegend = false;
+                    else if (ui.Ecology)
+                    {
+                        ui.Ecology = false;
+                        view.ClearFilter();
+                    }
+                    break;
+                case TidalAction.Seed:
+                    ui.Dialog = action;
+                    ui.SeedText = view.World.Seed.ToString();
+                    ui.ReplaceSeed = true;
+                    break;
+                case TidalAction.Roll:
+                    ui.SeedText = UnityEngine.Random.Range(100000, 1000000).ToString();
+                    ui.ReplaceSeed = true;
+                    break;
+                case TidalAction.Build:
+                    if (int.TryParse(ui.SeedText, out int seed) && seed >= 0 && seed <= 999999999)
+                    {
+                        ui.Dialog = TidalAction.None;
+                        view.PendingSeed = seed;
+                    }
+                    else view.Notify("请先输入 1 至 9 位数字");
+                    break;
+                case TidalAction.Guide: ui.Dialog = action; break;
+                case TidalAction.Save:
+                    if (!ui.Saving) view.ExportAsync().Forget();
+                    break;
+                case TidalAction.Full:
+        #if UNITY_EDITOR
+                    var window = UnityEditor.EditorWindow.focusedWindow;
+                    if (window != null && window.GetType().Name == "GameView")
+                    {
+                        window.maximized = !window.maximized;
+                        ui.Maximized = window.maximized ? window : null;
+                    }
+                    else view.Notify("请在游戏视图内按 F");
+        #else
+                    Screen.fullScreen = !Screen.fullScreen;
+        #endif
+                    break;
+            }
+        }
+
+        internal static void Notify(this TidalMapView view, string message)
+        {
+            view.Controls.Notice = message;
+            view.Controls.NoticeUntil = UnityEngine.Time.unscaledTime + 3;
+            view.HudDirty = true;
+        }
+
+        private static async UniTask ExportAsync(this TidalMapView view)
+        {
+            TidalWorld world = view.World;
+            var token = view.Token;
+            view.Controls.Saving = true;
+            try
+            {
+                string dir = Path.Combine(Application.persistentDataPath, "TidalIsles");
+                string file = Path.Combine(dir, $"TidalIsles-{world.Seed}-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
+                await UniTask.RunOnThreadPool(() =>
+                {
+                    using var writer = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+                    world.Write(writer, token);
+                    token.ThrowIfCancellationRequested();
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(file, writer.ToString(), new System.Text.UTF8Encoding(false));
+                }, cancellationToken: token);
+                if (token.IsCancellationRequested) return;
+                view.Controls.Dialog = TidalAction.None;
+                view.Notify("航图已导出，保存路径见 Unity 控制台");
+                UnityGameFramework.Runtime.Log.Info($"[TidalIsles] JSON {file}");
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception e)
+            {
+                view.Notify("导出失败，详情见 Unity 控制台");
+                UnityGameFramework.Runtime.Log.Error($"[TidalIsles] {e}");
+            }
+            finally
+            {
+                view.Controls.Saving = false;
+                view.HudDirty = view.MotionDirty = true;
+            }
+        }
+    }
+}
