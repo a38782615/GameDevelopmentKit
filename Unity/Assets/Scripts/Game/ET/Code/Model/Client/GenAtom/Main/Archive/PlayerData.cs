@@ -12,13 +12,6 @@ namespace ET.Client
         public int Age; //年龄
         public int Exp; //经验
         public long Hp; //当前血
-        public int Diamond; //灵石
-        public ET.XRoot XRoot; // 灵根
-        public int ElixirPoison; // 丹毒
-        public int Physique; // 体魄
-        public int Comprehension; // 悟性
-        public int DivineSense; // 神识
-        public int Fortune; // 福缘
         public int PosIdx; //位置
         public int Map0;
         public int Map1;

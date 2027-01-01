@@ -67,7 +67,7 @@ namespace ET.Client
                 TidalItem item = world.Items[i];
                 if (item.Y < view.Y - view.HalfHeight - 100) continue;
                 if (item.Y > view.Y + view.HalfHeight + 290) break;
-                if (Math.Abs(item.X - view.X) < view.HalfWidth + 220) view.Visible.Add(i);
+                if (Math.Abs(item.X - view.X) < view.HalfWidth + 220 && !view.Player.Harvested.ContainsKey(i)) view.Visible.Add(i);
             }
             for (int i = 0; i < world.Breakers.Count; i++)
             {

@@ -30,9 +30,18 @@ public partial class Tables
     public DTRelic DTRelic { private set; get; }
     public DTSkillAttribute DTSkillAttribute { private set; get; }
     public DTGameConfig DTGameConfig { private set; get; }
-    public DTItems DTItems { private set; get; }
-    public DTStages DTStages { private set; get; }
-    public DTDrops DTDrops { private set; get; }
+    /// <summary>
+    /// 海岛生存人物
+    /// </summary>
+    public DTIslandHero DTIslandHero { private set; get; }
+    /// <summary>
+    /// 采集物、装备和配方
+    /// </summary>
+    public DTIslandItem DTIslandItem { private set; get; }
+    /// <summary>
+    /// 群岛采集规则
+    /// </summary>
+    public DTIslandGather DTIslandGather { private set; get; }
     private System.Collections.Generic.Dictionary<string, IDataTable> _tables;
     public System.Collections.Generic.IEnumerable<IDataTable> DataTables => _tables.Values;
     public IDataTable GetDataTable(string tableName) => _tables.TryGetValue(tableName, out var v) ? v : null;
@@ -95,15 +104,15 @@ public partial class Tables
         DTGameConfig = new DTGameConfig(() => loader("dtgameconfig"));
         loadTasks.Add(DTGameConfig.LoadAsync());
         _tables.Add("DTGameConfig", DTGameConfig);
-        DTItems = new DTItems(() => loader("dtitems"));
-        loadTasks.Add(DTItems.LoadAsync());
-        _tables.Add("DTItems", DTItems);
-        DTStages = new DTStages(() => loader("dtstages"));
-        loadTasks.Add(DTStages.LoadAsync());
-        _tables.Add("DTStages", DTStages);
-        DTDrops = new DTDrops(() => loader("dtdrops"));
-        loadTasks.Add(DTDrops.LoadAsync());
-        _tables.Add("DTDrops", DTDrops);
+        DTIslandHero = new DTIslandHero(() => loader("dtislandhero"));
+        loadTasks.Add(DTIslandHero.LoadAsync());
+        _tables.Add("DTIslandHero", DTIslandHero);
+        DTIslandItem = new DTIslandItem(() => loader("dtislanditem"));
+        loadTasks.Add(DTIslandItem.LoadAsync());
+        _tables.Add("DTIslandItem", DTIslandItem);
+        DTIslandGather = new DTIslandGather(() => loader("dtislandgather"));
+        loadTasks.Add(DTIslandGather.LoadAsync());
+        _tables.Add("DTIslandGather", DTIslandGather);
 
         await Cysharp.Threading.Tasks.UniTask.WhenAll(loadTasks);
 
@@ -131,9 +140,9 @@ public partial class Tables
         DTRelic.ResolveRef(this);
         DTSkillAttribute.ResolveRef(this);
         DTGameConfig.ResolveRef(this);
-        DTItems.ResolveRef(this);
-        DTStages.ResolveRef(this);
-        DTDrops.ResolveRef(this);
+        DTIslandHero.ResolveRef(this);
+        DTIslandItem.ResolveRef(this);
+        DTIslandGather.ResolveRef(this);
         PostResolveRef();
     }
 

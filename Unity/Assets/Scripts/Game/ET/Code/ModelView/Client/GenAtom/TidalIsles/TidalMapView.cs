@@ -38,7 +38,6 @@ namespace ET.Client
         public TidalSprite[][] Items;
         public RectTransform Root;
         public TMP_FontAsset Font;
-        public Material FontMaterial;
         public Material TerrainMaterial;
         public Texture2D Atlas;
         public Texture2D GroundTexture;
@@ -47,7 +46,14 @@ namespace ET.Client
         public TidalLayer Terrain;
         public TidalLayer Ground;
         public TidalLayer Motion;
+        public TidalLayer Actor;
+        public TidalLayer Props;
+        public TidalLayer Stage;
         public TidalLayer Chart;
+        public IslandSurvivor Player;
+        public readonly IslandStudio Studio = new IslandStudio();
+        public bool ActorDirty;
+        public float PreviewElapsed;
         public TidalLayer Hud;
         public TidalLayer Portrait;
         public readonly List<TidalLayer> Layers = new List<TidalLayer>();

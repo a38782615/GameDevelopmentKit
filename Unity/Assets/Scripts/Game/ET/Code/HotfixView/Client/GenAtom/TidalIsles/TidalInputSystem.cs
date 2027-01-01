@@ -60,9 +60,22 @@ namespace ET.Client
         private static void Keys(this TidalMapView view, Keyboard keys, float dt)
         {
             TidalControls ui = view.Controls;
+            if (ui.Dialog == TidalAction.Revive) return;
             if (ui.Dialog != TidalAction.None)
             {
-                if (keys.escapeKey.wasPressedThisFrame) view.Act(TidalAction.Close);
+                if (keys.escapeKey.wasPressedThisFrame)
+                {
+                    view.Act(view.InStudio() && view.Studio.ConfirmStart ? TidalAction.Embark : TidalAction.Close);
+                    return;
+                }
+                if (view.InStudio())
+                {
+                    if (view.Studio.ConfirmStart) return;
+                    if (keys.bKey.wasPressedThisFrame) view.Act(ui.Dialog == TidalAction.Pack ? TidalAction.Close : TidalAction.Pack);
+                    else if (keys.tKey.wasPressedThisFrame) view.Act(ui.Dialog == TidalAction.Studio ? TidalAction.Close : TidalAction.Studio);
+                    else view.StudioKeys(keys);
+                    return;
+                }
                 if (ui.Dialog != TidalAction.Seed) return;
                 for (int n = 0; n <= 9; n++)
                 {
@@ -90,6 +103,11 @@ namespace ET.Client
                 view.MotionDirty = view.HudDirty = true;
             }
             else if (keys.escapeKey.wasPressedThisFrame) view.Act(TidalAction.Close);
+            if (keys.bKey.wasPressedThisFrame || keys.tKey.wasPressedThisFrame)
+            {
+                view.OpenStudio(keys.tKey.wasPressedThisFrame);
+                return;
+            }
             if (keys.spaceKey.wasPressedThisFrame) view.Act(TidalAction.Pause);
             if (keys.mKey.wasPressedThisFrame) view.Act(TidalAction.Overview);
             if (keys.hKey.wasPressedThisFrame) view.Act(TidalAction.Home);
@@ -130,6 +148,17 @@ namespace ET.Client
                 ui.Dragging = false;
                 ui.Start = ui.Last = p;
                 ui.PressButton = button;
+                view.Studio.DragTimeline = button >= 0 && ui.Buttons[button].Action == TidalAction.Timeline;
+            }
+            if (ui.Pressed && view.Studio.DragTimeline && view.InStudio())
+            {
+                view.Seek(p.x / view.UiScale);
+                if (up)
+                {
+                    ui.Pressed = view.Studio.DragTimeline = false;
+                    view.HudDirty = true;
+                }
+                return;
             }
             if (inside && wheel != 0 && button < 0 && ui.Dialog == TidalAction.None)
                 view.ZoomAt(p, Mathf.Exp(Mathf.Clamp(wheel, -240, 240) * .0016f));
@@ -164,6 +193,7 @@ namespace ET.Client
                         else if (!ui.Hidden)
                         {
                             ui.Chosen = view.Hit(world);
+                            if (ui.Chosen < 0 && !ui.Ecology) view.Travel(world);
                             view.HudDirty = view.MotionDirty = true;
                         }
                     }
@@ -190,7 +220,9 @@ namespace ET.Client
         {
             TidalControls ui = view.Controls;
             Vector2 center = new Vector2(view.Width * .5f, view.Height * .5f);
-            view.HudDirty = view.MotionDirty = true;
+            // 演练场与行囊共用冻结的地图，换装、逐帧和倍速不重建海面网格。
+            view.HudDirty = true;
+            if (!view.InStudio() || action == TidalAction.Close) view.MotionDirty = true;
             switch (action)
             {
                 case TidalAction.Home: view.Land(); break;
@@ -215,6 +247,7 @@ namespace ET.Client
                         Mathf.Max(.65f, view.Zoom));
                     break;
                 case TidalAction.Close:
+                    view.Studio.DragTimeline = false;
                     if (ui.Dialog != TidalAction.None) ui.Dialog = TidalAction.None;
                     else if (ui.Chosen >= 0) ui.Chosen = -1;
                     else if (ui.Ecology && ui.ExpandLegend && view.Zoom <= .25f) ui.ExpandLegend = false;
@@ -242,6 +275,12 @@ namespace ET.Client
                     else view.Notify("请先输入 1 至 9 位数字");
                     break;
                 case TidalAction.Guide: ui.Dialog = action; break;
+                case TidalAction.None:
+                case TidalAction.Block:
+                    break;
+                default:
+                    view.StudioAction(action, index);
+                    break;
                 case TidalAction.Save:
                     if (!ui.Saving) view.ExportAsync().Forget();
                     break;
@@ -259,13 +298,6 @@ namespace ET.Client
         #endif
                     break;
             }
-        }
-
-        internal static void Notify(this TidalMapView view, string message)
-        {
-            view.Controls.Notice = message;
-            view.Controls.NoticeUntil = UnityEngine.Time.unscaledTime + 3;
-            view.HudDirty = true;
         }
 
         private static async UniTask ExportAsync(this TidalMapView view)

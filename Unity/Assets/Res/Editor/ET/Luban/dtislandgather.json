@@ -1,0 +1,344 @@
+[
+  {
+    "Id": "Sprout",
+    "Name": "折枝",
+    "Tool": "",
+    "Loot": [
+      [
+        "twig",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 75,
+    "Pick": 1
+  },
+  {
+    "Id": "Grass",
+    "Name": "割草",
+    "Tool": "",
+    "Loot": [
+      [
+        "fiber",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 70,
+    "Pick": 1
+  },
+  {
+    "Id": "Reed",
+    "Name": "采芦苇",
+    "Tool": "",
+    "Loot": [
+      [
+        "fiber",
+        3
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 80,
+    "Pick": 1
+  },
+  {
+    "Id": "Bloom",
+    "Name": "采花",
+    "Tool": "",
+    "Loot": [
+      [
+        "bloom",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 85,
+    "Pick": 1
+  },
+  {
+    "Id": "Berry",
+    "Name": "摘果",
+    "Tool": "",
+    "Loot": [
+      [
+        "berry",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 90,
+    "Pick": 1
+  },
+  {
+    "Id": "Shell",
+    "Name": "拾贝",
+    "Tool": "",
+    "Loot": [
+      [
+        "shell",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 110,
+    "Pick": 0
+  },
+  {
+    "Id": "Coconut",
+    "Name": "捡椰果",
+    "Tool": "",
+    "Loot": [
+      [
+        "coconut",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 95,
+    "Pick": 0
+  },
+  {
+    "Id": "Wood",
+    "Name": "收集漂木",
+    "Tool": "",
+    "Loot": [
+      [
+        "wood",
+        1
+      ],
+      [
+        "twig",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 120,
+    "Pick": 0
+  },
+  {
+    "Id": "Flint",
+    "Name": "拾燧石",
+    "Tool": "",
+    "Loot": [
+      [
+        "flint",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 115,
+    "Pick": 0
+  },
+  {
+    "Id": "Tree",
+    "Name": "伐木",
+    "Tool": "axe",
+    "Loot": [
+      [
+        "wood",
+        3
+      ],
+      [
+        "twig",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 200,
+    "Pick": 0
+  },
+  {
+    "Id": "Palm",
+    "Name": "砍椰树",
+    "Tool": "axe",
+    "Loot": [
+      [
+        "wood",
+        2
+      ],
+      [
+        "coconut",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 210,
+    "Pick": 0
+  },
+  {
+    "Id": "Mangrove",
+    "Name": "伐木",
+    "Tool": "axe",
+    "Loot": [
+      [
+        "wood",
+        3
+      ],
+      [
+        "fiber",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 200,
+    "Pick": 0
+  },
+  {
+    "Id": "Bamboo",
+    "Name": "砍竹子",
+    "Tool": "axe",
+    "Loot": [
+      [
+        "twig",
+        4
+      ],
+      [
+        "fiber",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 120,
+    "Pick": 0
+  },
+  {
+    "Id": "Rock",
+    "Name": "开凿",
+    "Tool": "pick",
+    "Loot": [
+      [
+        "rock",
+        3
+      ],
+      [
+        "flint",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 220,
+    "Pick": 0
+  },
+  {
+    "Id": "Ore",
+    "Name": "采矿",
+    "Tool": "pick",
+    "Loot": [
+      [
+        "rock",
+        2
+      ],
+      [
+        "flint",
+        3
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 240,
+    "Pick": 0
+  },
+  {
+    "Id": "Kelp",
+    "Name": "捞海带",
+    "Tool": "",
+    "Loot": [
+      [
+        "kelp",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 80,
+    "Pick": 1
+  },
+  {
+    "Id": "Mussel",
+    "Name": "采青口",
+    "Tool": "",
+    "Loot": [
+      [
+        "mussel",
+        2
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 95,
+    "Pick": 0
+  },
+  {
+    "Id": "Limpet",
+    "Name": "撬贝壳",
+    "Tool": "",
+    "Loot": [
+      [
+        "mussel",
+        1
+      ],
+      [
+        "shell",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 90,
+    "Pick": 0
+  },
+  {
+    "Id": "Crab",
+    "Name": "捕沙蟹",
+    "Tool": "spear",
+    "Loot": [
+      [
+        "meat",
+        2
+      ],
+      [
+        "shell",
+        1
+      ]
+    ],
+    "Damage": 10,
+    "Renew": 130,
+    "Pick": 0
+  },
+  {
+    "Id": "Chest",
+    "Name": "开宝箱",
+    "Tool": "",
+    "Loot": [
+      [
+        "rope",
+        1
+      ],
+      [
+        "jam",
+        1
+      ],
+      [
+        "flint",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 0,
+    "Pick": 0
+  },
+  {
+    "Id": "Barrel",
+    "Name": "打捞木桶",
+    "Tool": "",
+    "Loot": [
+      [
+        "wood",
+        2
+      ],
+      [
+        "rope",
+        1
+      ]
+    ],
+    "Damage": 0,
+    "Renew": 140,
+    "Pick": 0
+  }
+]

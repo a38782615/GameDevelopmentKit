@@ -1,0 +1,146 @@
+[
+  {
+    "Id": "lin",
+    "Name": "林芽",
+    "Job": "采集师",
+    "Trait": "采摘草叶、花果时额外获得一份。",
+    "Health": 110,
+    "Hunger": 140,
+    "Sanity": 150,
+    "FoodPerDay": 68,
+    "NightLoss": 42,
+    "PickBonus": 1,
+    "ToolLife": 1,
+    "MealHeal": 0,
+    "Start": [
+      [
+        "twig",
+        3
+      ],
+      [
+        "flint",
+        2
+      ],
+      [
+        "fiber",
+        2
+      ],
+      [
+        "berry",
+        2
+      ],
+      [
+        "garland",
+        1
+      ]
+    ]
+  },
+  {
+    "Id": "yan",
+    "Name": "岩叔",
+    "Job": "造船匠",
+    "Trait": "工具扎实，斧镐和武器的耐久增加一半。",
+    "Health": 170,
+    "Hunger": 160,
+    "Sanity": 100,
+    "FoodPerDay": 84,
+    "NightLoss": 48,
+    "PickBonus": 0,
+    "ToolLife": 1.5,
+    "MealHeal": 0,
+    "Start": [
+      [
+        "twig",
+        2
+      ],
+      [
+        "flint",
+        1
+      ],
+      [
+        "wood",
+        2
+      ],
+      [
+        "coconut",
+        1
+      ],
+      [
+        "axe",
+        1
+      ]
+    ]
+  },
+  {
+    "Id": "lan",
+    "Name": "澜星",
+    "Job": "守灯人",
+    "Trait": "黑夜里精神消耗更少，带着一盏潮灯。",
+    "Health": 105,
+    "Hunger": 115,
+    "Sanity": 195,
+    "FoodPerDay": 62,
+    "NightLoss": 9,
+    "PickBonus": 0,
+    "ToolLife": 1,
+    "MealHeal": 0,
+    "Start": [
+      [
+        "twig",
+        3
+      ],
+      [
+        "flint",
+        2
+      ],
+      [
+        "fiber",
+        2
+      ],
+      [
+        "berry",
+        1
+      ],
+      [
+        "lamp",
+        1
+      ]
+    ]
+  },
+  {
+    "Id": "su",
+    "Name": "苏禾",
+    "Job": "海岸厨师",
+    "Trait": "进食额外恢复 6 点生命，开局自带海味浓汤。",
+    "Health": 125,
+    "Hunger": 180,
+    "Sanity": 120,
+    "FoodPerDay": 92,
+    "NightLoss": 36,
+    "PickBonus": 0,
+    "ToolLife": 1,
+    "MealHeal": 6,
+    "Start": [
+      [
+        "twig",
+        3
+      ],
+      [
+        "flint",
+        2
+      ],
+      [
+        "fiber",
+        2
+      ],
+      [
+        "soup",
+        1
+      ],
+      [
+        "cap",
+        1
+      ]
+    ]
+  }
+]

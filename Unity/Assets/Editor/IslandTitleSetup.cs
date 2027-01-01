@@ -22,7 +22,7 @@ public static class IslandTitleSetup
             if(config.Rules.Exists(r=>r.Name==name))return;
             config.Rules.Add(new UnityGameFramework.Extension.Editor.ResourceRule {Name=name, AssetsDirectoryPath=path, SearchPatterns=patterns});
         }
-        Add("TidalIsles.Map","Assets/Res/Texture/TidalIsles","Atlas.json,Grain.png,Illustrations.png");
+        Add("TidalIsles.Map","Assets/Res/Texture/TidalIsles","Atlas.json,Grain.png,Illustrations.png,Cast.json,Cast.png");
         Add("TidalIsles.Terrain","Assets/Res/Shader/Map","TidalTerrain.shader");
         Add("Font.MaShanZheng","Assets/Res/Font","MaShanZheng-RegularSDF.asset");
         EditorUtility.SetDirty(config);
@@ -33,12 +33,14 @@ public static class IslandTitleSetup
     {
         var fiber=(ET.Fiber)typeof(ET.FiberManager).GetMethod("Get", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
             .Invoke(ET.FiberManager.Instance,new object[]{ET.ConstFiberId.Main});
-        return fiber.Root;
+        return fiber?.Root;
     }
     [MenuItem(Menu+"Inspect")]
     private static void Inspect()
     {
+        if (!EditorApplication.isPlaying || ET.FiberManager.Instance == null) return;
         var root=Root();
+        if (root == null) return;
         var form=root.GetComponent<UIComponent>()?.GetComponent<UIFormLoginComponent>();
         var map=root.GetComponent<TidalMapComponent>();
         string status=$"resolution={Screen.width}x{Screen.height} forms={form!=null} map={map!=null} loading={map?.View?.Loading} seed={map?.View?.World?.Seed} mapCanvases={Array.FindAll(Resources.FindObjectsOfTypeAll<Canvas>(), c=> c.name=="Tidal Isles" && c.gameObject.scene.IsValid()).Length}";
@@ -129,8 +131,8 @@ public static class IslandTitleSetup
             image.texture = art;
             image.raycastTarget = true;
             var fit=backdrop.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectRatio=(float)art.width/art.height;
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio=(float)art.width/art.height;
             var button=surface.gameObject.AddComponent<Game.ExButton>();
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;

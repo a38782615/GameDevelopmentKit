@@ -93,13 +93,6 @@ namespace ET.Client
                 Level = 0,
                 SubLevel = 0,
                 NickName = string.Empty,
-                Diamond = 0,
-                XRoot = default,
-                ElixirPoison = 0,
-                Physique = 0,
-                Comprehension = 0,
-                DivineSense = 0,
-                Fortune = 0,
             };
         }
     }

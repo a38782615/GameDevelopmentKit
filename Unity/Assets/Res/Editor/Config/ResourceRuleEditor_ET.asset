@@ -203,7 +203,7 @@ MonoBehaviour:
     m_LoadType: 0
     m_Packed: 0
     m_FilterType: 0
-    m_SearchPatterns: Atlas.json,Grain.png,Illustrations.png
+    m_SearchPatterns: Atlas.json,Grain.png,Illustrations.png,Cast.json,Cast.png
   - m_Valid: 1
     m_Name: TidalIsles.Terrain
     m_Variant: 

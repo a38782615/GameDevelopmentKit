@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using Unity.Mathematics;
+
+namespace ET.Client
+{
+    public static class IslandSurvival
+    {
+        public const float Day = 360f;
+        public const float Dusk = Day * .60f;
+        public const float Night = Day * .75f;
+        public const float WorkDuration = .82f;
+
+        public static IslandSurvivor Begin(DRIslandHero hero, float2 position)
+        {
+            var p = new IslandSurvivor
+            {
+                Hero = hero, Health = hero.Health, Hunger = hero.Hunger, Sanity = hero.Sanity, Position = position
+            };
+            foreach (var pair in hero.Start)
+            {
+                DRIslandItem item = Tables.Instance.DTIslandItem.Get(pair.Key);
+                p.Add(item, pair.Value);
+                if (item.Life > 0) p.Worn.Toggle(item);
+            }
+            return p;
+        }
+
+        public static int Quantity(this IslandSurvivor p, string id) => p.Counts.TryGetValue(id, out int n) ? n : 0;
+
+        public static float Capacity(this DRIslandHero hero, DRIslandItem item) =>
+            item.Kind == "Hand" && item.Light == 0 ? math.ceil(item.Life * hero.ToolLife) : item.Life;
+
+        public static bool Wearing(this IslandOutfit outfit, string id) =>
+            id != null && (id == outfit.Head || id == outfit.Hand || id == outfit.Body);
+
+        public static void Toggle(this IslandOutfit outfit, DRIslandItem item)
+        {
+            string next = outfit.Wearing(item.Id) ? null : item.Id;
+            switch (item.Kind)
+            {
+                case "Head": outfit.Head = next; break;
+                case "Hand": outfit.Hand = next; break;
+                case "Body": outfit.Body = next; break;
+            }
+        }
+
+        private static void Add(this IslandSurvivor p, DRIslandItem item, int qty)
+        {
+            int count = p.Quantity(item.Id);
+            if (count == 0 && item.Life > 0) p.Durability[item.Id] = p.Hero.Capacity(item);
+            p.Counts[item.Id] = count + qty;
+        }
+
+        private static void Take(this IslandSurvivor p, string id, int count)
+        {
+            int left = p.Quantity(id) - count;
+            if (left > 0) p.Counts[id] = left;
+            else p.Counts.Remove(id);
+        }
+
+        // 相同装备共用一个物品格，磨损只记在当前使用的那一件上。换下再穿不会恢复耐久。
+        private static bool Wear(this IslandSurvivor p, DRIslandItem item, float amount)
+        {
+            if (item == null || amount <= 0) return false;
+            float left = p.Durability[item.Id] - amount;
+            if (left > 0)
+            {
+                p.Durability[item.Id] = left;
+                return false;
+            }
+            p.Take(item.Id, 1);
+            if (p.Quantity(item.Id) == 0)
+            {
+                p.Worn.Toggle(item);
+                p.Durability.Remove(item.Id);
+            }
+            else p.Durability[item.Id] = p.Hero.Capacity(item);
+            return true;
+        }
+
+        public static bool CanCraft(this IslandSurvivor p, DRIslandItem item)
+        {
+            if (item.Cost.Count == 0 || p.Health <= 0) return false;
+            foreach (var pair in item.Cost)
+            {
+                if (p.Quantity(pair.Key) < pair.Value) return false;
+            }
+            return true;
+        }
+
+        public static string Craft(this IslandSurvivor p, DRIslandItem item)
+        {
+            if (!p.CanCraft(item)) return "材料不足";
+            foreach (var pair in item.Cost) p.Take(pair.Key, pair.Value);
+            p.Add(item, 1);
+            return $"制成了{item.Name}";
+        }
+
+        public static IslandPose UsePose(this DRIslandItem item) => item.Kind switch
+        {
+            "Food" => IslandPose.Eat,
+            "Remedy" => IslandPose.Treat,
+            _ => IslandPose.Gather
+        };
+
+        public static string Use(this IslandSurvivor p, DRIslandItem item)
+        {
+            if (p.Health <= 0 || p.Quantity(item.Id) <= 0) return "行囊中没有这件物品";
+            if (item.Life > 0)
+            {
+                p.Worn.Toggle(item);
+                return p.Worn.Wearing(item.Id) ? $"已装备{item.Name}" : $"已卸下{item.Name}";
+            }
+            if (item.Kind != "Food" && item.Kind != "Remedy") return "可用作制作材料";
+            p.Take(item.Id, 1);
+            int heal = item.Health + (item.Kind == "Food" ? p.Hero.MealHeal : 0);
+            p.Health = math.clamp(p.Health + heal, 0, p.Hero.Health);
+            p.Hunger = math.clamp(p.Hunger + item.Hunger, 0, p.Hero.Hunger);
+            p.Sanity = math.clamp(p.Sanity + item.Sanity, 0, p.Hero.Sanity);
+            p.WorkTime = 0;
+            p.Target = -1;
+            p.Moving = false;
+            p.ActionItem = item.Id;
+            p.Pose = item.UsePose();
+            p.ActionTime = 1;
+            return $"已使用{item.Name}";
+        }
+
+        public static DRIslandItem Gear(string id) => id == null ? null : Tables.Instance.DTIslandItem.Get(id);
+
+        public static string Advance(this IslandSurvivor p, float dt)
+        {
+            if (p.Health <= 0 || dt <= 0) return null;
+            p.Age += dt;
+            var head = Gear(p.Worn.Head);
+            var body = Gear(p.Worn.Body);
+            var hand = Gear(p.Worn.Hand);
+            bool lit = hand != null && hand.Light > 0;
+            float dayTime = p.Age % Day;
+            float hunger = p.Hero.FoodPerDay * (p.Worn.Body == "pack" ? .75f : 1) / Day;
+            if (p.Pose == IslandPose.Run) hunger *= 1.45f;
+            p.Hunger = math.max(0, p.Hunger - hunger * dt);
+            float calm = (head?.Calm ?? 0) + (body?.Calm ?? 0);
+            if (dayTime >= Night && !lit) calm -= p.Hero.NightLoss / (Day - Night);
+            else if (dayTime >= Dusk && !lit) calm -= .08f;
+            p.Sanity = math.clamp(p.Sanity + calm * dt, 0, p.Hero.Sanity);
+            float damage = (p.Hunger <= 0 ? 1.8f : 0) + (p.Sanity <= 0 ? .75f : 0);
+            p.Health = math.max(0, p.Health - dt * damage);
+            string broken = null;
+            if (lit && p.Wear(hand, dt)) broken = hand.Name;
+            if (head != null && head.Calm > 0 && p.Wear(head, dt)) broken = head.Name;
+            if (body != null && (body.Calm > 0 || body.Id == "pack") && p.Wear(body, dt)) broken = body.Name;
+            return broken == null ? null : $"{broken}耗尽了耐久";
+        }
+
+        public static bool Renew(this IslandSurvivor p)
+        {
+            p.Renewed.Clear();
+            foreach (var record in p.Harvested)
+            {
+                if (p.Age >= record.Value) p.Renewed.Add(record.Key);
+            }
+            foreach (int id in p.Renewed) p.Harvested.Remove(id);
+            return p.Renewed.Count > 0;
+        }
+
+        public static DRIslandGather Rule(TidalKind kind) => Tables.Instance.DTIslandGather.GetOrDefault(kind.ToString());
+
+        public static string Requirement(this IslandSurvivor p, int index, DRIslandGather rule)
+        {
+            if (p.Health <= 0) return "需要重新出发";
+            if (p.Harvested.ContainsKey(index)) return "这里已经采集过了";
+            if (rule == null) return "无法采集";
+            if (!string.IsNullOrEmpty(rule.Tool) && rule.Tool != p.Worn.Hand)
+                return $"需装备{Gear(rule.Tool).Name}";
+            return null;
+        }
+
+        public static string Harvest(this IslandSurvivor p, int index, DRIslandGather rule)
+        {
+            string error = p.Requirement(index, rule);
+            if (error != null) return error;
+            p.Harvested.Add(index, rule.Renew > 0 ? p.Age + rule.Renew : float.PositiveInfinity);
+            string reward = "获得";
+            foreach (var pair in rule.Loot)
+            {
+                DRIslandItem item = Gear(pair.Key);
+                int qty = pair.Value + (rule.Pick > 0 ? p.Hero.PickBonus : 0);
+                p.Add(item, qty);
+                reward += $" {item.Name} ×{qty}";
+            }
+            if (!string.IsNullOrEmpty(rule.Tool) && p.Wear(Gear(rule.Tool), 1)) reward += " • 工具损坏";
+            if (rule.Damage > 0)
+            {
+                var head = Gear(p.Worn.Head);
+                var body = Gear(p.Worn.Body);
+                int defense = math.min(85, (head?.Armor ?? 0) + (body?.Armor ?? 0));
+                float hit = math.ceil(rule.Damage * (100 - defense) / 100f);
+                p.Health = math.max(0, p.Health - hit);
+                if (head != null && head.Armor > 0 && head.Calm == 0) p.Wear(head, rule.Damage);
+                if (body != null && body.Armor > 0 && body.Calm == 0) p.Wear(body, rule.Damage);
+                p.Pose = IslandPose.Hurt;
+                p.ActionTime = .65f;
+                reward += $" • 生命 -{hit:0}";
+            }
+            return reward;
+        }
+    }
+}

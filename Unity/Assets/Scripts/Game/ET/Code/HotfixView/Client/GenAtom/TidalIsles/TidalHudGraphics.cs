@@ -14,6 +14,13 @@ namespace ET.Client
         internal static Color32 Tint(int hex, byte alpha = 255) =>
             new Color32((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex, alpha);
 
+        internal static void Notify(this TidalMapView view, string message)
+        {
+            view.Controls.Notice = message;
+            view.Controls.NoticeUntil = UnityEngine.Time.unscaledTime + 3;
+            view.HudDirty = true;
+        }
+
         internal static void Paper(this TidalMapView view, Rect rect)
         {
             TidalLayer layer = view.Hud;
@@ -51,11 +58,11 @@ namespace ET.Client
             view.Controls.Buttons.Add(new TidalHotspot { Rect = rect, Action = action, Index = index });
         }
 
-        internal static void Pill(this TidalMapView view, Rect rect, string text, TidalAction action)
+        internal static void Pill(this TidalMapView view, Rect rect, string text, TidalAction action, int index = 0)
         {
             view.Skin(rect, view.Controls.HoverButton == view.Controls.Buttons.Count);
             view.Label(text, rect.x, rect.y - 1, rect.width, rect.height, 21, Cream);
-            view.Button(rect, action);
+            view.Button(rect, action, index);
         }
 
         internal static void CloseButton(this TidalMapView view, Rect rect)
@@ -70,7 +77,7 @@ namespace ET.Client
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
             label.font = view.Font;
-            label.fontSharedMaterial = view.FontMaterial;
+            label.fontSharedMaterial = view.Font.material;
             label.raycastTarget = false;
             label.richText = false;
             label.textWrappingMode = TextWrappingModes.Normal;
@@ -135,7 +142,7 @@ namespace ET.Client
             if (ui.Hovered >= 0)
             {
                 TidalItem item = view.World.Items[ui.Hovered];
-                ui.Tooltip.text = $"{view.Config.Species[(int)item.Kind].Name} · {view.Config.Zones[item.Zone].Name}";
+                ui.Tooltip.text = $"{view.Config.Species[(int)item.Kind].Name} • {view.Config.Zones[item.Zone].Name}";
             }
             else ui.Tooltip.text = view.Config.Zones[ui.HoverZone].Name;
         }

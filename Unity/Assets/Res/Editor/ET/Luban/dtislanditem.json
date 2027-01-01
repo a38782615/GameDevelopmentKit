@@ -1,0 +1,554 @@
+[
+  {
+    "Id": "twig",
+    "Name": "枝条",
+    "Kind": "Material",
+    "Info": "小树苗和漂流木都能收集到。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "fiber",
+    "Name": "草纤维",
+    "Kind": "Material",
+    "Info": "采集草丛或芦苇，可编绳。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "flint",
+    "Name": "燧石",
+    "Kind": "Material",
+    "Info": "在海滩或石地捡拾，用来制作工具。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "wood",
+    "Name": "木料",
+    "Kind": "Material",
+    "Info": "砍树或收集漂流木获得。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "rock",
+    "Name": "石块",
+    "Kind": "Material",
+    "Info": "用石镐敲开岩石和矿石。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "shell",
+    "Name": "彩贝",
+    "Kind": "Material",
+    "Info": "在沙滩上拾取，制成护具。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "bloom",
+    "Name": "香花",
+    "Kind": "Material",
+    "Info": "野花能编成安抚精神的花环。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "rope",
+    "Name": "草绳",
+    "Kind": "Material",
+    "Info": "将草纤维搓成结实的绳子。",
+    "Cost": [
+      [
+        "fiber",
+        3
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "berry",
+    "Name": "海莓",
+    "Kind": "Food",
+    "Info": "酸甜的岛生浆果。",
+    "Cost": [],
+    "Health": 2,
+    "Hunger": 15,
+    "Sanity": 2,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "coconut",
+    "Name": "椰果",
+    "Kind": "Food",
+    "Info": "香甜多汁，海滩上的常见口粮。",
+    "Cost": [],
+    "Health": 3,
+    "Hunger": 24,
+    "Sanity": 3,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "kelp",
+    "Name": "海带",
+    "Kind": "Food",
+    "Info": "沿着浅滩收集，做成汤更美味。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 12,
+    "Sanity": -3,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "meat",
+    "Name": "鲜蟹肉",
+    "Kind": "Food",
+    "Info": "生吃容易不适，适合煮汤。",
+    "Cost": [],
+    "Health": -3,
+    "Hunger": 18,
+    "Sanity": -6,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "mussel",
+    "Name": "青口",
+    "Kind": "Food",
+    "Info": "潮间带的贝类，可用来做杂烩。",
+    "Cost": [],
+    "Health": 0,
+    "Hunger": 12,
+    "Sanity": -2,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "soup",
+    "Name": "海味浓汤",
+    "Kind": "Food",
+    "Info": "蟹肉配海带，暖胃也暖心。",
+    "Cost": [
+      [
+        "meat",
+        1
+      ],
+      [
+        "kelp",
+        1
+      ],
+      [
+        "twig",
+        1
+      ]
+    ],
+    "Health": 16,
+    "Hunger": 56,
+    "Sanity": 14,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "stew",
+    "Name": "椰香杂烩",
+    "Kind": "Food",
+    "Info": "一小碗椰汁煮青口。",
+    "Cost": [
+      [
+        "coconut",
+        1
+      ],
+      [
+        "mussel",
+        1
+      ],
+      [
+        "twig",
+        1
+      ]
+    ],
+    "Health": 10,
+    "Hunger": 48,
+    "Sanity": 10,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "jam",
+    "Name": "花蜜果酱",
+    "Kind": "Food",
+    "Info": "用香花腌制海莓，振奋精神。",
+    "Cost": [
+      [
+        "berry",
+        2
+      ],
+      [
+        "bloom",
+        1
+      ]
+    ],
+    "Health": 8,
+    "Hunger": 36,
+    "Sanity": 24,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "salve",
+    "Name": "草药敷膏",
+    "Kind": "Remedy",
+    "Info": "用草纤维包裹捣碎的香花。",
+    "Cost": [
+      [
+        "bloom",
+        2
+      ],
+      [
+        "fiber",
+        1
+      ]
+    ],
+    "Health": 32,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "axe",
+    "Name": "石斧",
+    "Kind": "Hand",
+    "Info": "砍伐树木、椰树、竹林和红树林。",
+    "Cost": [
+      [
+        "twig",
+        2
+      ],
+      [
+        "flint",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 18,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "pick",
+    "Name": "石镐",
+    "Kind": "Hand",
+    "Info": "凿开岩块，采集石材和燧石。",
+    "Cost": [
+      [
+        "twig",
+        2
+      ],
+      [
+        "flint",
+        2
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 16,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "spear",
+    "Name": "贝刃矛",
+    "Kind": "Hand",
+    "Info": "捕捉沙蟹，配合护甲可减轻夹伤。",
+    "Cost": [
+      [
+        "twig",
+        2
+      ],
+      [
+        "flint",
+        1
+      ],
+      [
+        "rope",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 22,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "torch",
+    "Name": "松脂火把",
+    "Kind": "Hand",
+    "Info": "夜里照亮四周，装备时持续消耗燃料。",
+    "Cost": [
+      [
+        "twig",
+        2
+      ],
+      [
+        "fiber",
+        2
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 55,
+    "Armor": 0,
+    "Light": 1,
+    "Calm": 0
+  },
+  {
+    "Id": "lamp",
+    "Name": "潮汐提灯",
+    "Kind": "Hand",
+    "Info": "耐用的海岸灯，免受黑夜侵扰。",
+    "Cost": [
+      [
+        "shell",
+        2
+      ],
+      [
+        "wood",
+        1
+      ],
+      [
+        "rope",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 145,
+    "Armor": 0,
+    "Light": 1,
+    "Calm": 0
+  },
+  {
+    "Id": "garland",
+    "Name": "海风花环",
+    "Kind": "Head",
+    "Info": "佩戴时每秒恢复少许精神。",
+    "Cost": [
+      [
+        "bloom",
+        3
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 130,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0.35
+  },
+  {
+    "Id": "cap",
+    "Name": "编叶草帽",
+    "Kind": "Head",
+    "Info": "抵挡轻伤，缓慢安抚精神。",
+    "Cost": [
+      [
+        "fiber",
+        4
+      ],
+      [
+        "twig",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 175,
+    "Armor": 15,
+    "Light": 0,
+    "Calm": 0.12
+  },
+  {
+    "Id": "helm",
+    "Name": "礁卫盔",
+    "Kind": "Head",
+    "Info": "坚硬的贝壳防护，受击时磨损。",
+    "Cost": [
+      [
+        "shell",
+        3
+      ],
+      [
+        "rock",
+        2
+      ],
+      [
+        "rope",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 36,
+    "Armor": 35,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "vest",
+    "Name": "浮木甲",
+    "Kind": "Body",
+    "Info": "用细绳束起的木片，可减少伤害。",
+    "Cost": [
+      [
+        "wood",
+        3
+      ],
+      [
+        "rope",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 54,
+    "Armor": 55,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "coat",
+    "Name": "海羽披肩",
+    "Kind": "Body",
+    "Info": "佩戴时恢复精神，也能抵挡轻伤。",
+    "Cost": [
+      [
+        "shell",
+        2
+      ],
+      [
+        "fiber",
+        3
+      ],
+      [
+        "bloom",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 210,
+    "Armor": 20,
+    "Light": 0,
+    "Calm": 0.22
+  },
+  {
+    "Id": "pack",
+    "Name": "行旅背包",
+    "Kind": "Body",
+    "Info": "背着旅行物资，饥饿消耗降低四分之一。",
+    "Cost": [
+      [
+        "rope",
+        2
+      ],
+      [
+        "twig",
+        2
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 260,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  }
+]

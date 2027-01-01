@@ -16,7 +16,6 @@ namespace ET.Client
             root.AddComponent<UIComponent>();
             root.AddComponent<PlayerComponent>();
             root.AddComponent<CurrentScenesComponent>();
-            root.AddComponent<RanDrawComponent>();
             SceneType sceneType = EnumHelper.FromString<SceneType>(globalComponent.AppType.ToString());
             // 海岛生存直接从标题页进入群岛，启动时不加载旧战斗技能和测试组件。
             if (sceneType != SceneType.GenAtom)

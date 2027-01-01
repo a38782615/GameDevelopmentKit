@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using Game;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityGameFramework.Extension;
 
 namespace ET.Client
@@ -20,6 +21,10 @@ namespace ET.Client
         {
             self.Lifetime = new CancellationTokenSource();
             var view = self.View = new TidalMapView { Token = self.Lifetime.Token, Zoom = 1 };
+        #if UNITY_EDITOR
+            view.Studio.OpenOnLoad = UnityEditor.SessionState.GetBool(TidalMapComponent.StudioRequest, false);
+            UnityEditor.SessionState.EraseBool(TidalMapComponent.StudioRequest);
+        #endif
             view.Resize();
             view.BuildAsync(seed).Forget();
         }
@@ -44,6 +49,8 @@ namespace ET.Client
                 view.BuildAsync(seed).Forget();
                 return;
             }
+            if (view.InStudio()) view.TickStudio(dt);
+            else view.TickSurvivor(dt);
             if (!view.Controls.Paused && view.Controls.Dialog == TidalAction.None && view.Zoom > .25f)
             {
                 view.Time += dt;
@@ -59,12 +66,19 @@ namespace ET.Client
 
         private static void Render(this TidalMapView view)
         {
-            if (view.CameraDirty || view.MotionDirty || view.HudDirty)
+            if (view.CameraDirty || view.MotionDirty || view.HudDirty || view.ActorDirty)
             {
                 long start = Stopwatch.GetTimestamp();
+                bool redrawActor = view.ActorDirty || view.MotionDirty || view.HudDirty;
                 if (view.CameraDirty) view.PrepareWorld();
                 if (view.HudDirty) view.DrawHud();
                 if (view.MotionDirty) view.Animate();
+                if (redrawActor)
+                {
+                    if (!view.InStudio() || view.Actor.Quads != 0) view.DrawActor();
+                    if (view.InStudio() || view.Stage.Quads != 0) view.DrawStage();
+                    view.ActorDirty = false;
+                }
                 view.LastDrawMs = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
             }
             view.Tooltip();
@@ -96,8 +110,12 @@ namespace ET.Client
                 view.Controls.Pressed = view.Controls.Dragging = false;
                 view.Controls.Notice = null;
                 view.Time = view.Elapsed = 0;
-                view.ClearFilter();
-                view.Land();
+                view.ResetSurvivor(view.Player?.Hero ?? Tables.Instance.DTIslandHero.DataList[0]);
+                if (view.Studio.OpenOnLoad)
+                {
+                    view.Studio.OpenOnLoad = false;
+                    view.OpenStudio(true);
+                }
                 view.Loading = false;
                 view.Render();
                 UnityGameFramework.Runtime.Log.Info($"[TidalIsles] seed={seed} islands={next.Islands.Count} items={next.Items.Count} " +
@@ -136,16 +154,23 @@ namespace ET.Client
             TextAsset json = await view.LoadAsync<TextAsset>($"{TexturePath}Atlas.json");
             view.Config = TidalWorldGenerator.Parse(json.text);
             view.Atlas = await view.LoadAsync<Texture2D>($"{TexturePath}Illustrations.png");
+            TextAsset sheet = await view.LoadAsync<TextAsset>($"{TexturePath}Cast.json");
+            Texture2D cast = await view.LoadAsync<Texture2D>($"{TexturePath}Cast.png");
+            view.Studio.Bind(cast, sheet.text);
             Texture2D grain = await view.LoadAsync<Texture2D>($"{TexturePath}Grain.png");
             Shader shader = await view.LoadAsync<Shader>("Assets/Res/Shader/Map/TidalTerrain.shader");
-            view.Font = await view.LoadAsync<TMP_FontAsset>("Assets/Res/Font/MaShanZheng-RegularSDF.asset");
+            TMP_FontAsset source = await view.LoadAsync<TMP_FontAsset>("Assets/Res/Font/MaShanZheng-RegularSDF.asset");
             view.Token.ThrowIfCancellationRequested();
             view.PrepareSprites();
-            // 项目字体自带白描边，地图在浅色纸面上使用独立材质，避免改动共享字体资源。
-            view.FontMaterial = new Material(view.Font.material) { name = "Tidal Ink", hideFlags = HideFlags.DontSave };
-            view.FontMaterial.SetColor("_FaceColor", Color.white);
-            view.FontMaterial.SetFloat("_OutlineWidth", 0);
-            view.FontMaterial.SetFloat("_FaceDilate", .12f);
+            // 登录页与地图的生命周期不同。用项目字体源创建本局独立的 SDF 图集，
+            // 避免禁用 Domain Reload 时引用上一次 Play 已释放的动态字形纹理。
+            if (source.sourceFontFile == null) throw new InvalidOperationException("海岛字体缺少动态字体源");
+            view.Font = TMP_FontAsset.CreateFontAsset(source.sourceFontFile, 48, 5, GlyphRenderMode.SDFAA,
+                2048, 2048, AtlasPopulationMode.Dynamic, true);
+            if (view.Font == null) throw new InvalidOperationException("无法创建海岛界面字体");
+            view.Font.name = "Tidal Isles";
+            view.Font.hideFlags = view.Font.material.hideFlags = view.Font.atlasTextures[0].hideFlags = HideFlags.DontSave;
+            view.Font.material.SetFloat("_FaceDilate", .12f);
             view.TerrainMaterial = new Material(shader) { name = "Tidal Terrain", hideFlags = HideFlags.DontSave };
             view.TerrainMaterial.SetTexture("_Grain", grain);
             var zones = new Vector4[view.Config.Zones.Length];
@@ -164,9 +189,16 @@ namespace ET.Client
             view.Terrain = view.Layer("Terrain", null, view.TerrainMaterial);
             view.Ground = view.Layer("Ground", view.Atlas);
             view.Motion = view.Layer("Sea and wildlife", view.Atlas);
+            view.Actor = view.Layer("Survivor", cast);
             view.Chart = view.Layer("Chart", null);
             view.Hud = view.Layer("Controls", view.Atlas);
+            view.Props = view.Layer("Inventory", cast);
+            view.Stage = view.Layer("Animation preview", cast);
             view.Portrait = view.Layer("Portrait", view.Atlas);
+            Vector4 pixel = view.Studio.Art["white"].UV;
+            float u = (pixel.x + pixel.z) / 2, v = (pixel.y + pixel.w) / 2;
+            var white = new TidalSprite { UV = new Vector4(u, v, u, v) };
+            view.Props.White = view.Stage.White = view.Actor.White = white;
         }
 
         private static void Upload(this TidalMapView view, TidalWorld world)
@@ -208,7 +240,8 @@ namespace ET.Client
             {
                 foreach (Mesh mesh in layer.Meshes) UnityEngine.Object.Destroy(mesh);
             }
-            UnityEngine.Object.Destroy(view.FontMaterial);
+            // TMP_FontAsset.OnDestroy 同时释放本局的动态材质与字形图集。
+            UnityEngine.Object.Destroy(view.Font);
             UnityEngine.Object.Destroy(view.TerrainMaterial);
             UnityEngine.Object.Destroy(view.GroundTexture);
             UnityEngine.Object.Destroy(view.ChartTexture);

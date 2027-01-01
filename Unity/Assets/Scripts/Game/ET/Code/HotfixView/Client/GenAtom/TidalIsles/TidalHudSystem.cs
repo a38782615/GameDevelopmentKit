@@ -15,11 +15,25 @@ namespace ET.Client
             ui.LabelCount = 0;
             view.Chart.Begin(view.UiScale);
             view.Hud.Begin(view.UiScale);
+            view.Props.Begin(view.UiScale);
             if (view.Loading || view.Failure != null)
             {
                 view.Hud.Fill(0, 0, w, h, Tint(Deep, view.World == null ? (byte)255 : (byte)154));
                 view.Icon("compass", w / 2, h / 2 - 36, .62f, Cream);
                 view.Label(view.Failure ?? "正在绘制航图", w * .5f - 260, h * .5f + 48, 520, 52, 30, Cream);
+            }
+            else if (view.InStudio())
+            {
+                view.DrawStudio(w, h);
+            }
+            else if (ui.Dialog == TidalAction.Revive)
+            {
+                view.Hud.Fill(0, 0, w, h, Tint(Deep, 180));
+                var card = new Rect(w / 2 - 235, h / 2 - 117, 470, 234);
+                view.Paper(card);
+                view.Label($"生存了 {(int)(view.Player.Age / IslandSurvival.Day) + 1} 天", card.x, card.y + 21, 470, 54, 35);
+                view.Label("生命耗尽，重新尝试这片群岛。", card.x, card.y + 84, 470, 35, 20, Brown);
+                view.Pill(new Rect(w / 2 - 108, card.y + 145, 216, 48), "重新出发", TidalAction.Revive);
             }
             else if (ui.Dialog != TidalAction.None)
             {
@@ -29,14 +43,16 @@ namespace ET.Client
             {
                 view.Toolbar(w, h);
                 view.Minimap(h);
+                view.SurvivalHud(w, h);
                 if (ui.Chosen >= 0) view.Entry(w);
                 else if (ui.Ecology) view.Legend(w);
             }
             if (!string.IsNullOrEmpty(ui.Notice))
             {
-                view.Hud.Fill(w * .5f - 200, h - 87, 400, 46, Tint(Deep, 235));
-                view.Label(ui.Notice, w * .5f - 195, h - 87, 390, 46, 18, Cream);
+                view.Hud.Fill(w * .5f - 235, h - 126, 470, 44, Tint(Deep, 235));
+                view.Label(ui.Notice, w * .5f - 230, h - 126, 460, 44, 18, Cream);
             }
+            view.Props.End();
             view.Chart.End();
             view.Hud.End();
             for (int i = ui.LabelCount; i < ui.Labels.Count; i++)
@@ -117,6 +133,8 @@ namespace ET.Client
             layer.Border(new Rect(x - a - 1, y - b - 1, a * 2 + 2, b * 2 + 2), 3, Tint(Cream));
             layer.Border(new Rect(x - a, y - b, a * 2, b * 2), 1.5f, Tint(Red));
             view.Icon("dot", x, y, .42f, 0xffffff);
+            view.Hud.Fill(r.center.x + view.Player.Position.x * sx - 2, r.center.y + view.Player.Position.y * sy - 2,
+                5, 5, Tint(0x174643));
             view.Button(r, TidalAction.Mini);
             view.Disc(227, h - 36, "i-map", TidalAction.Overview);
         }
@@ -126,16 +144,26 @@ namespace ET.Client
             TidalControls ui = view.Controls;
             TidalItem item = view.World.Items[ui.Chosen];
             TidalSpecies species = view.Config.Species[(int)item.Kind];
-            var panel = new Rect(w - 338, 86, 314, 425);
+            DRIslandGather rule = IslandSurvival.Rule(item.Kind);
+            int animal = IslandWildlife.Index(item.Kind);
+            float height = 425 + (rule == null ? 0 : 61) + (animal < 0 ? 0 : 61);
+            var panel = new Rect(w - 338, 86, 314, height);
             float x = panel.x + 25;
             view.Paper(panel);
             view.CloseButton(panel);
             view.Label(species.Name, x, 102, 230, 43, 29, Ink, TextAlignmentOptions.Left);
             view.Hud.Fill(x, 150, 260, 1.5f, Tint(Brown, 150));
             ui.Portrait = new Rect(x, 154, 264, 192);
-            view.Label($"{view.Config.Zones[item.Zone].Name}  ·  群岛共 {view.World.Totals[(int)item.Kind]} 处",
+            view.Label($"{view.Config.Zones[item.Zone].Name}  •  群岛共 {view.World.Totals[(int)item.Kind]} 处",
                 x, 350, 264, 29, 18, Red);
             view.Label(species.Description, x, 391, 264, 94, 20, Ink, TextAlignmentOptions.TopLeft);
+            if (rule != null)
+            {
+                string tip = view.Player.Requirement(ui.Chosen, rule);
+                view.Pill(new Rect(x + 7, 493, 248, 50), tip ?? rule.Name, TidalAction.Gather);
+            }
+            if (animal >= 0)
+                view.Pill(new Rect(x + 7, rule == null ? 493 : 554, 248, 50), "查看动物动作", TidalAction.Wildlife, animal);
         }
 
         private static void Legend(this TidalMapView view, float w)
@@ -145,8 +173,8 @@ namespace ET.Client
             if (view.Zoom <= .25f && !ui.ExpandLegend)
             {
                 string text = ui.Filter < 0 ? "展开生态分布" :
-                    $"{view.Config.Zones[ui.Zone].Name} · {view.Config.Species[ui.Filter].Name}  {ui.Matches.Count} 处";
-                view.Pill(new Rect(w * .5f - 128, view.Height / view.UiScale - 70, 256, 46), text, TidalAction.ExpandLegend);
+                    $"{view.Config.Zones[ui.Zone].Name} • {view.Config.Species[ui.Filter].Name}  {ui.Matches.Count} 处";
+                view.Pill(new Rect(w * .5f - 128, view.Height / view.UiScale - 184, 256, 46), text, TidalAction.ExpandLegend);
                 return;
             }
             int types = 0;
@@ -173,7 +201,7 @@ namespace ET.Client
                 view.Label(zone.Name, r.x + 24, r.y, 66, 31, 18, active ? Cream : Ink);
                 view.Button(r, TidalAction.Zone, i);
             }
-            string message = ui.Zone < 0 ? $"{world.Islands.Count} 座岛屿 · {world.Items.Count} 处物件。深浅海水、植被与岩地按颜色区分。"
+            string message = ui.Zone < 0 ? $"{world.Islands.Count} 座岛屿 • {world.Items.Count} 处物件。深浅海水、植被与岩地按颜色区分。"
                 : $"{view.Config.Zones[ui.Zone].Description} 共 {world.Zones[ui.Zone].Count} 处物件。";
             view.Label(message, x, 301, 290, 76, 18, Brown, TextAlignmentOptions.TopLeft);
             int n = 0;
@@ -194,7 +222,7 @@ namespace ET.Client
                 }
             }
             string hint = ui.Zone < 0 ? "点击色块，前往该生态区" : ui.Filter < 0 ? "点击物种，逐个查看分布位置" :
-                $"{view.Config.Species[ui.Filter].Name} {ui.Occurrence + 1}/{ui.Matches.Count}  ·  再次点击前往下一处";
+                $"{view.Config.Species[ui.Filter].Name} {ui.Occurrence + 1}/{ui.Matches.Count}  •  再次点击前往下一处";
             view.Label(hint, x, panel.yMax - 53, 292, 31, 16, Red);
         }
 
@@ -212,7 +240,7 @@ namespace ET.Client
             view.Label(seed ? "绘制新航图" : "航图指南", x, y + 26, 420, 45, 31);
             if (seed)
             {
-                view.Label("输入 1 至 9 位数字，按回车生成同一片群岛。", x, y + 76, 424, 31, 19, Brown);
+                view.Label("输入 1 至 9 位数字。生成后本局进度将重置。", x, y + 76, 424, 31, 19, Brown);
                 view.Hud.Fill(x + 49, y + 122, 259, 53, Tint(ui.ReplaceSeed ? 0xf2c884 : 0xfff6d9));
                 view.Hud.Border(new Rect(x + 49, y + 122, 259, 53), 2, Tint(Brown));
                 view.Label(ui.SeedText, x + 52, y + 122, 253, 53, 28);
@@ -221,11 +249,11 @@ namespace ET.Client
             }
             else
             {
-                const string guide = "拖动或用方向键平移，滚轮、双指或加减键缩放。点击物件查看图鉴。\n\n" +
-                    "按 E 打开生态图。选择生态区和物种，重复点击同一物种可逐个定位。\n\n" +
+                const string guide = "点击空地移动，点击物件再采集。WASD 行走，Shift 奔跑，B 打开行囊，T 进入演练场。\n\n" +
+                    "日落前准备火把和食物。拖动平移，滚轮或双指缩放。E 打开生态图，点物种定位。\n\n" +
                     "按 M 切换全图，H 返回起始海滩。空格暂停，G 隐藏界面，F 最大化游戏视图。点击左上角种子可重新生成。";
                 view.Label(guide, x, y + 89, 426, 245, 20, Ink, TextAlignmentOptions.TopLeft);
-                view.Pill(new Rect(w / 2 - 126, y + 348, 252, 48), ui.Saving ? "正在导出" : "导出地图数据 · JSON", TidalAction.Save);
+                view.Pill(new Rect(w / 2 - 126, y + 348, 252, 48), ui.Saving ? "正在导出" : "导出地图数据 • JSON", TidalAction.Save);
             }
         }
     }

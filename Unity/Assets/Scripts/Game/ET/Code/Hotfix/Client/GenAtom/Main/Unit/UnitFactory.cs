@@ -20,12 +20,6 @@ namespace ET.Client
             return playerData;
         }
 
-        public static InventoryDataComponent GetInventoryDataComponent(this Scene root)
-        {
-            var ret = root.GetComponent<GameDataMgrComponent>().InventoryDataComponent.As();
-            return ret;
-        }
-
         public static Unit CreateFight(Scene currentScene, UnitInfo unitInfo, bool needMove = false)
         {
             var unit = CreateData(currentScene, unitInfo);
@@ -71,12 +65,6 @@ namespace ET.Client
                 numericComponent.Set(kv.Key, kv.Value);
             }
             unit.GetOrAddComponent<global::ET.AttributeComponent, int, int, int>(unit.ConfigId, unit.Level, unit.SubLevel);
-            EquipComponent equipComponent = unit.GetOrAddComponent<EquipComponent>();
-            InventoryDataComponent inventoryDataComponent = currentScene.GetComponent<GameDataMgrComponent>()?.GetInventoryDataComponent();
-            if (inventoryDataComponent != null)
-            {
-                equipComponent.RefreshFromItems(inventoryDataComponent.GetItems(), inventoryDataComponent.GetEquippedSlotToItemIds());
-            }
             return unit;
         }
 

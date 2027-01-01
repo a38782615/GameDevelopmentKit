@@ -1,5 +1,19 @@
 # 潮汐群岛
 
+## Unity 生存演练场
+
+在 Unity 中打开 `Assets/Launcher.unity`，通过 `ET → GenAtom → Tidal Isles → Animation Lab` 直接测试人物、动物和装备。普通 Play 从「海岛生存」进入地图后，按 **T** 试装，按 **B** 操作本局行囊。详见[操作和验证记录](../../Unity/20270101_193701_海岛生存演练场与修仙表清理.md)与[编辑器实机动图](animation-preview.webp)。
+
+`bake-cast.cjs` 根据原创矢量绘图和固定随机种子，生成 Unity 使用的 `Cast.png` 和 `Cast.json`。运行游戏直接使用仓库内的成品图集。只有修改图集时才需要 Node.js 和 `@napi-rs/canvas`，本次使用 Node.js 24.13.0 和 `@napi-rs/canvas` 0.1.100。在仓库根目录、依赖可被 Node 解析的环境下执行以下命令。
+
+```powershell
+node Tools/TidalIsles/bake-cast.cjs
+```
+
+生成后刷新 Unity 资源。图集由手持、头戴、躯干、关节、动物和物品等部件组成。图集布局与逻辑坐标必须同步更新。
+
+## HTML 航图
+
 用浏览器直接打开 [index.html](index.html)。页面内含生成器、绘图代码和纹理，不需要安装依赖、启动服务或连接 Steam。种子可通过网址片段指定，例如 `index.html#731952`。
 
 ## 查看生态分布

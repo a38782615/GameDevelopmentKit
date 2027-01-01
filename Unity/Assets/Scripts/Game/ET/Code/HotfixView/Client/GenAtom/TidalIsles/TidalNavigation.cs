@@ -17,7 +17,7 @@ namespace ET.Client
             bool overview = view.Width > 0 && view.Overview();
             view.Width = Mathf.Max(Screen.width, 1);
             view.Height = Mathf.Max(Screen.height, 1);
-            view.UiScale = Mathf.Clamp(Mathf.Min(view.Width / 750f, view.Height / 790f), .25f, 1.7f);
+            view.UiScale = Mathf.Clamp(Mathf.Min(view.Width / 1310f, view.Height / 790f), .15f, 1.7f);
             float density = Mathf.Max(1, Mathf.Min(view.Width / 1920f, view.Height / 1080f));
             view.ArtScale = Mathf.Clamp(Mathf.Min(view.Width / 750f, view.Height / 740f), .25f, density);
             view.Go(view.X, view.Y, overview ? view.Minimum() : view.Zoom);
@@ -142,6 +142,7 @@ namespace ET.Client
             for (int i = view.Visible.Count - 1; i >= 0; i--)
             {
                 int index = view.Visible[i];
+                if (view.Player.Harvested.ContainsKey(index)) continue;
                 TidalItem item = view.World.Items[index];
                 TidalSpecies species = view.Config.Species[(int)item.Kind];
                 float size = (float)item.Size;
