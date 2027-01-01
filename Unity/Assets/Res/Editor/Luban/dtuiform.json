@@ -20,7 +20,7 @@
   {
     "Id": 803,
     "CSName": "UILogin",
-    "Desc": "登录界面",
+    "Desc": "海岛生存登录界面",
     "AssetName": "GenAtom/UILogin",
     "UIGroupName": "Default",
     "AllowMultiInstance": false,
@@ -88,77 +88,5 @@
     "UIGroupName": "Default",
     "AllowMultiInstance": false,
     "PauseCoveredUIForm": true
-  },
-  {
-    "Id": 804,
-    "CSName": "UISkill",
-    "Desc": "技能界面",
-    "AssetName": "GenAtom/UISkill",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 805,
-    "CSName": "UIUnitAttribute",
-    "Desc": "单位属性界面",
-    "AssetName": "GenAtom/UIUnitAttribute",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 806,
-    "CSName": "UIMain",
-    "Desc": "",
-    "AssetName": "GenAtom/UIMain",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 807,
-    "CSName": "UIFormFight",
-    "Desc": "",
-    "AssetName": "GenAtom/UIFormFight",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 808,
-    "CSName": "UIFormMap",
-    "Desc": "",
-    "AssetName": "GenAtom/UIFormMap",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 809,
-    "CSName": "UIFormBag1",
-    "Desc": "",
-    "AssetName": "GenAtom/UIFormBag1",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 810,
-    "CSName": "UIFormSkills",
-    "Desc": "",
-    "AssetName": "GenAtom/UIFormSkills",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
-  },
-  {
-    "Id": 811,
-    "CSName": "UIFormShop",
-    "Desc": "",
-    "AssetName": "GenAtom/UIFormShop",
-    "UIGroupName": "Default",
-    "AllowMultiInstance": false,
-    "PauseCoveredUIForm": false
   }
 ]

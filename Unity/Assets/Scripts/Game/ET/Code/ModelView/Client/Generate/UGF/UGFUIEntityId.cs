@@ -13,20 +13,5 @@ namespace ET.Client
         /// 
         /// </summary>
         public const int WidgetTest = 1;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int Map0 = 2;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int Map1 = 3;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int Map2 = 4;
     }
 }

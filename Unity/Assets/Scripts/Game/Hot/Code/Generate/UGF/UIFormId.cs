@@ -20,7 +20,7 @@ namespace Game.Hot
         public const int UILobby = 802;
 
         /// <summary>
-        /// 登录界面
+        /// 海岛生存登录界面
         /// </summary>
         public const int UILogin = 803;
 
@@ -58,45 +58,5 @@ namespace Game.Hot
         /// 关于
         /// </summary>
         public const int AboutForm = 102;
-
-        /// <summary>
-        /// 技能界面
-        /// </summary>
-        public const int UISkill = 804;
-
-        /// <summary>
-        /// 单位属性界面
-        /// </summary>
-        public const int UIUnitAttribute = 805;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIMain = 806;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIFormFight = 807;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIFormMap = 808;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIFormBag1 = 809;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIFormSkills = 810;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public const int UIFormShop = 811;
     }
 }

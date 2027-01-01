@@ -6,6 +6,7 @@
       <Resource Name="Entity" LoadType="0" Packed="False" />
       <Resource Name="ET.Client" FileSystem="GameData" LoadType="0" Packed="False" />
       <Resource Name="ET.Code" FileSystem="GameData" LoadType="0" Packed="False" />
+      <Resource Name="Font.MaShanZheng" LoadType="0" Packed="False" />
       <Resource Name="GameHot" FileSystem="GameData" LoadType="0" Packed="False" />
       <Resource Name="Luban" FileSystem="GameData" LoadType="0" Packed="False" />
       <Resource Name="Res/Localization/ChineseSimplified/Localization" LoadType="0" Packed="False" />
@@ -22,25 +23,18 @@
       <Resource Name="Res/Scene/Map2d" LoadType="0" Packed="False" />
       <Resource Name="Res/Scene/MapFight" LoadType="0" Packed="False" />
       <Resource Name="Res/Scene/Menu" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIFormBag1" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIFormFight" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UIForm/GenAtom/UIFormImprove" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIFormMap" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIFormShop" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIFormSkills" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UIForm/GenAtom/UIHelp" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UIForm/GenAtom/UILobby" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UIForm/GenAtom/UILogin" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIMain" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UISkill" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UISkillItem" LoadType="0" Packed="False" />
-      <Resource Name="Res/UI/UIForm/GenAtom/UIUnitAttribute" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UIPrefab/Button" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UISprite/Common" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UISprite/Icon" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UISprite/Logo" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UISprite/Main" LoadType="0" Packed="False" />
       <Resource Name="Res/UI/UISprite/SkillIcon" LoadType="0" Packed="False" />
+      <Resource Name="TidalIsles.Map" LoadType="0" Packed="False" />
+      <Resource Name="TidalIsles.Terrain" LoadType="0" Packed="False" />
       <Resource Name="UI.RuntimeInspector" LoadType="0" Packed="False" />
       <Resource Name="UI.UIForm.LockStep" LoadType="0" Packed="False" />
       <Resource Name="UI.UISound" LoadType="0" Packed="False" />
@@ -77,7 +71,6 @@
       <Asset Guid="0dada01dd47e46544aeaf968d619ff77" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="0e1322bd309aaa44eb11885c4d854106" ResourceName="ET.Client" />
       <Asset Guid="1009ccebe686bd549829ad70ae054eba" ResourceName="UI.UXTool" />
-      <Asset Guid="10514f56274aa4f4697ad3e7cf12c574" ResourceName="Res/UI/UIPrefab/Button" />
       <Asset Guid="1106ef93a12d11d4581c86f7600f2a7e" ResourceName="Luban" />
       <Asset Guid="114d57cbe6103c24ba03dd555f31d2bf" ResourceName="UI.UXTool" />
       <Asset Guid="11e27c26ac87b40f0a62ec40d7261989" ResourceName="Entity" />
@@ -123,6 +116,7 @@
       <Asset Guid="2dffc56279442a7448b65dfedd2820ad" ResourceName="Res/UI/UISprite/Main" />
       <Asset Guid="2e25b09d3937c014a8e1f59f5a87c5b6" ResourceName="Res/UI/UIPrefab/Button" />
       <Asset Guid="2e9a3904c0f8c444a8756f9e97e09151" ResourceName="UI.UXTool" />
+      <Asset Guid="3047605ac0496de489dbf4fbd3e72d87" ResourceName="TidalIsles.Map" />
       <Asset Guid="3109894aebd4d2f4cb1a579a5500cf5a" ResourceName="UI.UXTool" />
       <Asset Guid="31f8f9898401e5240b6a19c03c0c046d" ResourceName="UI.UXTool" />
       <Asset Guid="321ce3954c56160488e4440c4e083232" ResourceName="Res/UI/UISprite/SkillIcon" />
@@ -138,7 +132,6 @@
       <Asset Guid="359e359b1eb20bd47b300366fb19c4d7" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="36196fe174d6f29499a3bd38ff751236" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="375b66080af62fd40ae443f01b729af2" ResourceName="UI.UXTool" />
-      <Asset Guid="379839704581c50418ec9bbe37cdbd3d" ResourceName="Res/UI/UIPrefab/Button" />
       <Asset Guid="37b9da47a7f10b244bbf88a357f70e21" ResourceName="Entity" />
       <Asset Guid="38f6322242a881141bfc1a69a80a65c5" ResourceName="UI.UXTool" />
       <Asset Guid="3a009db50675823478c23f6e6b0f866a" ResourceName="Res/UI/UISprite/Main" />
@@ -147,6 +140,7 @@
       <Asset Guid="3be3fac3611f4584695662c4889f722d" ResourceName="Res/UI/UISprite/Common" />
       <Asset Guid="3bf29350fdb6f1d42817022bee1abb7a" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="3d35d566fece421448c5f52a6f72cce7" ResourceName="UI.UXTool" />
+      <Asset Guid="3d3f9d3b5a9beec489915ebac5cd3ecc" ResourceName="TidalIsles.Terrain" />
       <Asset Guid="3dfc56ac974e73f4c960abf1fe503a07" ResourceName="Res/UI/UIPrefab/Button" />
       <Asset Guid="3e9ef7dd787132643bb3be71dc2120bd" ResourceName="UI.UXTool" />
       <Asset Guid="3e9f15ecbb8b8e946ad0f0917874dacd" ResourceName="Res/UI/UISprite/SkillIcon" />
@@ -172,7 +166,7 @@
       <Asset Guid="4aafe0fbd7be7924b80b007bbbf2b61f" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="4b2b53802b3d4f94d855ab26f2ff22af" ResourceName="GameHot" />
       <Asset Guid="4c3fd952e63fe4f4b8d9117f5fd1eb05" ResourceName="Res/UI/UISprite/SkillIcon" />
-      <Asset Guid="4e0f3215770f2a5438cdc2b8d602a9aa" ResourceName="Res/UI/UIForm/GenAtom/UIFormShop" />
+      <Asset Guid="4d3c3761657c8b3439c781a4044f3411" ResourceName="TidalIsles.Map" />
       <Asset Guid="4e2080ec5b2634249afd0ee4e2310eff" ResourceName="UI.UXTool" />
       <Asset Guid="4e8b74591aa050849a4cea882742da20" ResourceName="ET.Client" />
       <Asset Guid="4e90392d5166d204f8a2a6cedf041174" ResourceName="Res/UI/UISprite/SkillIcon" />
@@ -188,8 +182,6 @@
       <Asset Guid="5586627f71c5495479611e0d5666da73" ResourceName="UI.UXTool" />
       <Asset Guid="56b8df63bbad60749a69e38bc687fadf" ResourceName="Res/UI/UISprite/Common" />
       <Asset Guid="570489df840d1374ea7336868b116f64" ResourceName="Res/UI/UISprite/SkillIcon" />
-      <Asset Guid="577131de4f7f22b40837f1838232955b" ResourceName="Res/UI/UIForm/GenAtom/UISkillItem" />
-      <Asset Guid="580c71dae1bc1344d90ff19e4d15c135" ResourceName="Res/UI/UIForm/GenAtom/UIMain" />
       <Asset Guid="592a033163f844846a577258a6241fc7" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="595f7cae6f82a6146b20ca287fe7c859" ResourceName="Res/Prefab/Skeleton/SkeletonController" />
       <Asset Guid="59e4b6242a4df364b95b4f00426a8eab" ResourceName="UI.UXTool" />
@@ -201,6 +193,7 @@
       <Asset Guid="5dfee67e15bb53b43a9e42de89a25731" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="5e1c866b818da314db82f2951778225a" ResourceName="Res/UI/UISprite/Main" />
       <Asset Guid="5eee8a95719ad21408c8224a5de155a7" ResourceName="ET.Client" />
+      <Asset Guid="5f103d9038b05af448bf47314de2bd33" ResourceName="Font.MaShanZheng" />
       <Asset Guid="5f95d0df2dbdbf94bbd07f691207616b" ResourceName="GameHot" />
       <Asset Guid="5f9b1b4c0a9ccfc44b08f56ccf6cf66c" ResourceName="UI.UXTool" />
       <Asset Guid="5faa27d6b1fe9bc498647667ac6815d6" ResourceName="Res/UI/UISprite/SkillIcon" />
@@ -225,7 +218,6 @@
       <Asset Guid="6cbc2c323b77f804fb958fa4eca33998" ResourceName="Res/UI/UISprite/Common" />
       <Asset Guid="6ce5e7b8b74a6c64f85e795063073c8e" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="6d51a7bff799de24eaf771981bc6127d" ResourceName="UI.UXTool" />
-      <Asset Guid="6d68456ef5a20a24d82f46a29b9e75e8" ResourceName="Res/UI/UIForm/GenAtom/UIFormMap" />
       <Asset Guid="6eca472c5c60d144fbf7e4fcb0c21398" ResourceName="Entity" />
       <Asset Guid="6f3f41802d43d424ca3971da98240a6e" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="6fc0da2a4efae454ba85d25d8aa13740" ResourceName="UI.UXTool" />
@@ -328,7 +320,6 @@
       <Asset Guid="a33ba90cbded0544c8df5d285016b4c9" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="a3e391423879de34bb0efdcde3712ce3" ResourceName="ET.Client" />
       <Asset Guid="a411b2bbc7f485548977fb67086209e3" ResourceName="Res/UI/UISprite/SkillIcon" />
-      <Asset Guid="a4ab13c51aab34249a061f7f5b0b0625" ResourceName="Res/UI/UIPrefab/Button" />
       <Asset Guid="a4be330e6df5c0f40911e591d567fb87" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="a4f4e5a72e71f8646b8d9ff98c6f568d" ResourceName="Res/UI/UISprite/Main" />
       <Asset Guid="a51728ee4e21fb442a3d24b312ebd6be" ResourceName="Entity" />
@@ -348,9 +339,7 @@
       <Asset Guid="ab512018dcd9ae84aa96a516edefabd0" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="ab701f55e62cef649a5ddbb94c224ec6" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="abd1565e9e268f04cac3631d022b4ace" ResourceName="Entity" />
-      <Asset Guid="ac37cc11f1b3d0642b6bce526da8a2ba" ResourceName="Res/UI/UIForm/GenAtom/UISkill" />
       <Asset Guid="ad3a7bd4d9d27b4418fce096cf922dfe" ResourceName="ET.Code" />
-      <Asset Guid="ad93eeae779c6684d87d898102fb56cd" ResourceName="Res/UI/UIForm/GenAtom/UIFormSkills" />
       <Asset Guid="ad94f367e37d9ee47841d194cd2c9bb3" ResourceName="Res/UI/UISprite/Main" />
       <Asset Guid="ae1d5970989b0a849ada21f113c42f99" ResourceName="UI.UXTool" />
       <Asset Guid="aed5b0806dfc5804c83c52f0c0d7f2b8" ResourceName="UI.UXTool" />
@@ -441,6 +430,7 @@
       <Asset Guid="d8510fe02718efb4d9c7b1eb31244605" ResourceName="Res/UI/UISprite/Main" />
       <Asset Guid="d89500895cb2dd34fb68b0590b7339aa" ResourceName="UI.UXTool" />
       <Asset Guid="d8c1941ee0bc267428c620fe725c37f7" ResourceName="Entity" />
+      <Asset Guid="d8d032a995d779945843ac9e2c6a1259" ResourceName="TidalIsles.Map" />
       <Asset Guid="d8d87e53d93e234448658c9a801a9967" ResourceName="Res/UI/UIForm/GenAtom/UILobby" />
       <Asset Guid="d8f4bf1fcba31e242a3e35991ef53ed0" ResourceName="UI.UXTool" />
       <Asset Guid="d9047950373daf844917f7aeb81dd86f" ResourceName="Res/UI/UISprite/SkillIcon" />
@@ -459,7 +449,6 @@
       <Asset Guid="e3cc6d6e2b1013745958915ce2f0d0a4" ResourceName="UI.UXTool" />
       <Asset Guid="e3e153d6a5950c946b86ea8b7887eb73" ResourceName="UI.UXTool" />
       <Asset Guid="e49b337fff7724145b8baf823e6da1fa" ResourceName="UI.UXTool" />
-      <Asset Guid="e4a224e806b2b5944a7466b2c2607d8a" ResourceName="Res/UI/UIForm/GenAtom/UIFormBag1" />
       <Asset Guid="e4e4e84c4dc3870418a08777475cf6b5" ResourceName="UI.UXTool" />
       <Asset Guid="e5b305feba79609448a0f20a14b40d5d" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="e5ca26c53b6ab8a46b52817008d7c7fa" ResourceName="Res/UI/UISprite/Icon" />
@@ -481,20 +470,15 @@
       <Asset Guid="ef17659f7e6a1af49b4030e0ae1d89e2" ResourceName="UI.UXTool" />
       <Asset Guid="ef244d296236395429cecd071d0d8f5d" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="ef43a0db1f649274590f3d130c1f0ff3" ResourceName="UI.UXTool" />
-      <Asset Guid="f06355786a1d2f243b727dcd2ef74baf" ResourceName="Res/UI/UIForm/GenAtom/UIUnitAttribute" />
       <Asset Guid="f1ce3d78eca75ac4585a48e26a1c9e54" ResourceName="UI.UXTool" />
       <Asset Guid="f29d435e196cd421aa7a7700402942f3" ResourceName="UI.UIForm.LockStep" />
       <Asset Guid="f2c93d6aa560477479438fcc0bd606a7" ResourceName="UI.UXTool" />
-      <Asset Guid="f2ef6f9c9be78464fb6a76ec9d070fc1" ResourceName="Res/UI/UIForm/GenAtom/UIFormFight" />
       <Asset Guid="f2f4df0b7211e4c42a5638273525d8ee" ResourceName="Res/UI/UISprite/Common" />
       <Asset Guid="f42e655327facdd4dad6dcfb4bc6c093" ResourceName="UI.UXTool" />
       <Asset Guid="f438a72a91e1c3c4a9ced40888ffec96" ResourceName="Res/UI/UISprite/Icon" />
       <Asset Guid="f4ec271e525e14ca9927a07e6a2e153d" ResourceName="Entity" />
       <Asset Guid="f518ec686ffb0e0468ad0287abe0714a" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="f5a85bf9d9006a44e9aae59c2350c247" ResourceName="UI.UXTool" />
-      <Asset Guid="f70e923556671c342bc5e63845a6abfa" ResourceName="Res/UI/UIPrefab/Button" />
-      <Asset Guid="f676ff82187a5b24d97ce6ad90ddb85e" ResourceName="Auto/Launcher" />
-      <Asset Guid="f7389a115b7e48a4f917e080a4c4273c" ResourceName="HybridCLR" />
       <Asset Guid="f7a0edd8631d02a4482c8ccc87322d35" ResourceName="UI.UXTool" />
       <Asset Guid="f8cc44360daf08d4bb969b815be4bc7a" ResourceName="Res/UI/UISprite/SkillIcon" />
       <Asset Guid="f9a96a7bfdc8a144a8df88c0b55085fd" ResourceName="Res/UI/UISprite/SkillIcon" />

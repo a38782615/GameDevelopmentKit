@@ -4,48 +4,32 @@ namespace ET.Client
 {
     public partial class MonoUIFormLogin
     {
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.UI.InputField m_AccountInputField;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.UI.Button m_LoginButton;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.UI.InputField m_PasswordInputField;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.RectTransform m_Test1RectTransform;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.RectTransform m_Test2RectTransform;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private UnityEngine.RectTransform m_Test3RectTransform;
-        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("BindData"), Sirenix.OdinInspector.ReadOnly]
-        private ET.Client.MonoUIWidgetTest m_testWidgetTest;
+        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("Binding Targets"), Sirenix.OdinInspector.ReadOnly]
+        private Game.ExButton m_EnterExButton;
+        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("Binding Targets"), Sirenix.OdinInspector.ReadOnly]
+        private TMPro.TextMeshProUGUI m_HintTextMeshProUGUI;
+        [UnityEngine.SerializeField, Sirenix.OdinInspector.FoldoutGroup("Binding Targets"), Sirenix.OdinInspector.ReadOnly]
+        private TMPro.TextMeshProUGUI m_TitleTextMeshProUGUI;
 
-
-        public UnityEngine.UI.InputField AccountInputField => m_AccountInputField;
-        public UnityEngine.UI.Button LoginButton => m_LoginButton;
-        public UnityEngine.UI.InputField PasswordInputField => m_PasswordInputField;
-        public UnityEngine.RectTransform Test1RectTransform => m_Test1RectTransform;
-        public UnityEngine.RectTransform Test2RectTransform => m_Test2RectTransform;
-        public UnityEngine.RectTransform Test3RectTransform => m_Test3RectTransform;
-        public ET.Client.MonoUIWidgetTest testWidgetTest => m_testWidgetTest;
-
+        public Game.ExButton EnterExButton => this.m_EnterExButton;
+        public TMPro.TextMeshProUGUI HintTextMeshProUGUI => this.m_HintTextMeshProUGUI;
+        public TMPro.TextMeshProUGUI TitleTextMeshProUGUI => this.m_TitleTextMeshProUGUI;
 
 #if UNITY_EDITOR
-        [Sirenix.OdinInspector.HideLabel, Sirenix.OdinInspector.ReadOnly, Sirenix.OdinInspector.ShowInInspector]
-        [Sirenix.OdinInspector.GUIColor(1f, 0.8f, 0f), Sirenix.OdinInspector.PropertyOrder(-99999)]
-        [Sirenix.OdinInspector.ShowIf(nameof(CheckBindDataExitEmpty))]
-        private string BindDataExitEmptyWarning => "BindData contains empty reference, please check.";
-
-        private bool CheckBindDataExitEmpty()
+        [Sirenix.OdinInspector.OnInspectorGUI, Sirenix.OdinInspector.PropertyOrder(-99999), Sirenix.OdinInspector.ShowIf(nameof(HasMissingTargets))]
+        private void DrawMissingTargetsWarning()
         {
-            if (this.m_AccountInputField == null) return true;
-            if (this.m_LoginButton == null) return true;
-            if (this.m_PasswordInputField == null) return true;
-            if (this.m_Test1RectTransform == null) return true;
-            if (this.m_Test2RectTransform == null) return true;
-            if (this.m_Test3RectTransform == null) return true;
-            if (this.m_testWidgetTest == null) return true;
+            Sirenix.Utilities.Editor.SirenixEditorGUI.MessageBox("Binding targets contain missing references.", UnityEditor.MessageType.Warning);
+        }
+
+        private bool HasMissingTargets()
+        {
+            if (this.m_EnterExButton == null) return true;
+            if (this.m_HintTextMeshProUGUI == null) return true;
+            if (this.m_TitleTextMeshProUGUI == null) return true;
             return false;
         }
 #endif
+
     }
 }

@@ -18,10 +18,7 @@ namespace ET.Client
                 return;
             }
 #endif
-            // UIFormLoginComponent uiFormLogin = await scene.GetComponent<UIComponent>().AddUIFormComponentAsync<UIFormLoginComponent>(UGFUIFormId.UILogin);
-            // await uiFormLogin.WaitAllTestWidgetsLoadedAsync();
-
-            await EventSystem.Instance.PublishAsync(scene, new LoginFinish());
+            await scene.GetComponent<UIComponent>().AddUIFormComponentAsync<UIFormLoginComponent>(UGFUIFormId.UILogin);
         }
     }
 }

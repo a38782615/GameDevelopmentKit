@@ -194,3 +194,33 @@ MonoBehaviour:
     m_Packed: 0
     m_FilterType: 0
     m_SearchPatterns: '*.*'
+  - m_Valid: 1
+    m_Name: TidalIsles.Map
+    m_Variant: 
+    m_FileSystem: 
+    m_Groups: 
+    m_AssetsDirectoryPath: Assets/Res/Texture/TidalIsles
+    m_LoadType: 0
+    m_Packed: 0
+    m_FilterType: 0
+    m_SearchPatterns: Atlas.json,Grain.png,Illustrations.png
+  - m_Valid: 1
+    m_Name: TidalIsles.Terrain
+    m_Variant: 
+    m_FileSystem: 
+    m_Groups: 
+    m_AssetsDirectoryPath: Assets/Res/Shader/Map
+    m_LoadType: 0
+    m_Packed: 0
+    m_FilterType: 0
+    m_SearchPatterns: TidalTerrain.shader
+  - m_Valid: 1
+    m_Name: Font.MaShanZheng
+    m_Variant: 
+    m_FileSystem: 
+    m_Groups: 
+    m_AssetsDirectoryPath: Assets/Res/Font
+    m_LoadType: 0
+    m_Packed: 0
+    m_FilterType: 0
+    m_SearchPatterns: MaShanZheng-RegularSDF.asset
