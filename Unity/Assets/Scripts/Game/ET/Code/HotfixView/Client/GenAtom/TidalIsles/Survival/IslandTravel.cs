@@ -65,7 +65,7 @@ namespace ET.Client
             if (notice != null) view.Notify(notice);
             if (priorSeason != p.Climate.SeasonIndex) view.Notify($"进入{p.Climate.Season.Name}");
             else if (priorPhase == IslandPhase.Day && p.Period() == IslandPhase.Dusk)
-                view.Notify("日落了，按 L 放置篝火，或在行囊中装备灯具");
+                view.Notify("日落了，按 R 举起火把，按 L 放置篝火");
             if (p.Survival && p.Health <= 0)
             {
                 p.Pose = IslandPose.Rest;

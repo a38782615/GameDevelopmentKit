@@ -6,6 +6,8 @@ namespace ET.Client
     [EnableClass]
     public sealed class IslandSurvivor
     {
+        public const string TorchId = "torch";
+        public string StowedHand;
         public DRIslandHero Hero;
         public IslandSite Site;
         public IslandClimate Climate;

@@ -20,10 +20,41 @@ namespace ET.Client
                 case TidalAction.Sky: c.SetSky((IslandSky)index); break;
                 case TidalAction.ClockRate: c.Speed = index == 0 ? 1 : index == 1 ? 5 : 20; break;
                 case TidalAction.NextDay: c.NextDay(); break;
+                case TidalAction.SeekWildlife:
+                    v.SeekWildlife(index == 0);
+                    return;
                 case TidalAction.WeatherEffects: v.Atmosphere.Effects = !v.Atmosphere.Effects; break;
             }
             v.Controls.Notice = null;
             v.HudDirty = v.MotionDirty = v.ActorDirty = true;
+        }
+
+        private static void SeekWildlife(this TidalMapView v, bool flies)
+        {
+            var p = v.Player;
+            if (flies && p.Climate.FireflyActivity() < .004f) return;
+            float best = float.MaxValue;
+            int nearest = -1;
+            foreach (int index in flies ? p.Site.FireflyPlants : p.Site.Jellies)
+            {
+                if (!p.Habitat(index)) continue;
+                float distance = Unity.Mathematics.math.distancesq(p.Site.Centers[index], p.Position);
+                if (distance >= best) continue;
+                best = distance;
+                nearest = index;
+            }
+            v.Controls.Dialog = TidalAction.None;
+            if (nearest < 0)
+            {
+                v.Notify("这片群岛暂时没有可观察的栖息地");
+                return;
+            }
+            var point = p.Site.Centers[nearest];
+            v.Controls.Ecology = false;
+            v.Controls.BeforeOverview = default;
+            v.ClearFilter();
+            v.Go(point.x, point.y - (flies ? 26 : 8), 2);
+            v.Notify(flies ? "夏夜萤火虫  ·  点击「找角色」返回" : "发光水母  ·  点击水母查看图鉴");
         }
 
         internal static void CalendarPad(this TidalMapView v, Gamepad pad)

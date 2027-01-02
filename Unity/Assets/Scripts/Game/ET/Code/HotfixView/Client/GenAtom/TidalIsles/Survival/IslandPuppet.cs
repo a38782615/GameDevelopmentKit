@@ -22,6 +22,7 @@ namespace ET.Client
                     UV = new Vector4(f.X * u, 1 - f.Y * v, (f.X + f.W) * u, 1 - (f.Y + f.H) * v)
                 });
             }
+            for (int i = 0; i < studio.Flames.Length; i++) studio.Flames[i] = studio.Art["torch.f" + i];
             foreach (DRIslandHero hero in Tables.Instance.DTIslandHero.DataList)
             {
                 string prefix = hero.Id + ".";
@@ -75,8 +76,32 @@ namespace ET.Client
             layer.Image(rig.Eyes, x, y, size, size);
         }
 
+        private static void Torch(this IslandStudio s, TidalLayer layer, IslandJoint grip, float x, float y,
+            float sx, float scale, float clock, float wind)
+        {
+            // 杆随手腕转动，焰根固定在绑带上。火舌、余烬按世界风向偏移，不随人物镜像倒转。
+            var tip = grip.Child(0, -70);
+            float tx = x + tip.X * sx, ty = y + tip.Y * scale;
+            float length = 1 + .06f * Mathf.Sin(clock * 13.2f) + .04f * Mathf.Sin(clock * 7.8f);
+            float gust = wind * (.19f + .05f * Mathf.Sin(clock * 3.7f));
+            float lean = gust + .045f * Mathf.Sin(clock * 7.2f);
+            layer.Image(s.Art["glow"], tx, ty - scale * 16, scale * length, scale * length);
+            layer.Part(s.Art["torch.shaft"], grip, x, y, sx, scale);
+            layer.Image(s.Flames[(int)(clock * 14) % s.Flames.Length], tx, ty, scale * .93f, scale * length, lean);
+            for (int i = 0; i < 3; i++)
+            {
+                float life = Mathf.Repeat(clock * (1.22f + i * .17f) + i * .618f, 1);
+                float drift = 10 * (i - 1) + 5 * Mathf.Sin(clock * 6 + i * 2) + 82 * gust * life;
+                float size = scale * (.78f - .44f * life);
+                layer.Color = new Color32(255, 255, 255, (byte)(255 * (1 - life * life)));
+                layer.Image(s.Art["torch.ember"], tx + scale * drift, ty - scale * (20 + life * 58), size, size, lean);
+            }
+            layer.Color = Color.white;
+        }
+
         internal static void DrawHero(this IslandStudio studio, TidalLayer layer, DRIslandHero hero, IslandOutfit gear,
-            IslandPose pose, float phase, float x, float y, float scale, int facing, string prop, bool shadow = true)
+            IslandPose pose, float phase, float x, float y, float scale, int facing, string prop, float clock, float wind = 0,
+            bool shadow = true)
         {
             IslandRig rig = studio.Rigs[hero.Id];
             var art = studio.Art;
@@ -130,14 +155,21 @@ namespace ET.Client
                 layer.Line(x + a.X * sx, y + a.Y * scale, x + b.X * sx, y + b.Y * scale, 6 * scale, TidalHudGraphics.Tint(0x784229));
                 layer.Color = Color.white;
             }
-            var back = torso.Child(-25, -50, .21f - step * .82f + hurt * .88f + bow * .46f);
-            var fore = back.Child(0, 24, -.1f - wave * .07f - rest * .72f);
+            bool passTorch = gear.Hand == IslandSurvivor.TorchId && pose is IslandPose.Gather or IslandPose.Eat or IslandPose.Treat;
+            var back = torso.Child(-25, -50, passTorch ? .95f : .21f - step * .82f + hurt * .88f + bow * .46f);
+            var fore = back.Child(0, 24, passTorch ? .72f : -.1f - wave * .07f - rest * .72f);
             layer.Part(rig.Arm, back, x, y, sx, scale);
             layer.Part(rig.Forearm, fore, x, y, sx, scale);
+            if (passTorch)
+            {
+                var rear = fore.Child(0, 23);
+                rear.Angle = -.24f + wave * .045f;
+                studio.Torch(layer, rear, x, y, sx, scale, clock, wind);
+            }
             layer.Part(rig.Palm, fore.Child(0, 23), x, y, sx, scale);
 
             // 腕关节既是工具旋转支点，也是手掌的挂点。翻面只改变最终投影。
-            bool holding = gear.Hand != null && eat < .25f && treat < .25f && bow < .21f;
+            bool holding = !passTorch && gear.Hand != null && eat < .25f && treat < .25f && bow < .21f;
             float raise = pose == IslandPose.Swing ? lift : 0;
             float armAngle = holding ? -.78f - raise * .66f + step * .25f : -.26f + step * .9f;
             var upper = torso.Child(26, -50, armAngle - eat * 1.14f - bow * .84f + treat * .17f);
@@ -159,14 +191,16 @@ namespace ET.Client
                 {
                     tool.Angle = gear.Hand == "spear" ? .22f + 1.22f * lift : tool.Angle + .55f * lift - 1.04f * windup;
                 }
-                if (gear.Hand == "lamp" || gear.Hand == "torch")
+                if (gear.Hand == "lamp")
                 {
-                    if (gear.Hand == "lamp") tool.Angle = wave * .14f;
-                    var light = tool.Child(0, gear.Hand == "lamp" ? 39 : -86);
+                    tool.Angle = wave * .14f;
+                    var light = tool.Child(0, 39);
                     float glow = scale * (1 + .08f * Mathf.Sin(t * 4));
                     layer.Part(art["glow"], default, x + sx * light.X, y + scale * light.Y, glow, glow);
                 }
-                layer.Part(art[gear.Hand], tool, x, y, sx, scale);
+                if (gear.Hand == IslandSurvivor.TorchId)
+                    studio.Torch(layer, tool, x, y, sx, scale, clock, wind - (walk ? facing * (run ? 1.4f : .6f) : 0));
+                else layer.Part(art[gear.Hand], tool, x, y, sx, scale);
             }
             if (prop != null && (eat > .25f || treat > .25f || (pose == IslandPose.Gather && phase >= .45f && phase <= .83f)))
             {
@@ -200,7 +234,8 @@ namespace ET.Client
                     for (int i = -1; i <= 1; i++)
                         layer.Image(view.Studio.Art["wood"], x + i * 21, y + 1, .56f, .48f, -.58f);
                 }
-                view.Studio.DrawHero(layer, p.Hero, p.Worn, p.Pose, phase, x, y, .49f, p.Facing, p.ActionItem, !sailing);
+                view.Studio.DrawHero(layer, p.Hero, p.Worn, p.Pose, phase, x, y, .49f, p.Facing, p.ActionItem,
+                    view.Time, p.Climate.Wind, !sailing);
             }
             layer.End();
             view.ActorDirty = false;

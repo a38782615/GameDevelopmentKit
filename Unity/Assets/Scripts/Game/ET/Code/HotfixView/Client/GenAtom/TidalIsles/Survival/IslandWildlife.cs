@@ -4,16 +4,16 @@ namespace ET.Client
 {
     public static class IslandWildlife
     {
-        internal const int Count = 6;
+        internal const int Count = 7;
 
         internal static string Name(int index) => index switch
         {
-            0 => "青礁海龟", 1 => "白翅海鸥", 2 => "栗尾海獭", 3 => "沙蟹", 4 => "水母", _ => "鱼群"
+            0 => "青礁海龟", 1 => "白翅海鸥", 2 => "栗尾海獭", 3 => "沙蟹", 4 => "发光水母", 5 => "鱼群", _ => "萤火虫"
         };
 
         internal static string Habitat(int index) => index switch
         {
-            0 => "礁石浅滩", 1 => "海岸上空", 2 => "潮间带", 3 => "沙滩", 4 => "浅海", _ => "深水区"
+            0 => "礁石浅滩", 1 => "海岸上空", 2 => "潮间带", 3 => "沙滩", 4 => "近海与外洋", 5 => "深水区", _ => "夏夜草丛"
         };
 
         internal static string ActionName(int index, int action)
@@ -27,6 +27,7 @@ namespace ET.Client
                 2 => action == 1 ? "奔跑" : "捧贝",
                 3 => action == 1 ? "横行" : "挥钳",
                 4 => action == 1 ? "漂游" : "收缩",
+                6 => action == 1 ? "飞舞" : "闪光",
                 _ => action == 1 ? "巡游" : "冲刺"
             };
         }
@@ -38,7 +39,7 @@ namespace ET.Client
 
         internal static string Icon(int index) => index switch
         {
-            0 => "turtle", 1 => "bird", 2 => "otterHead", 3 => "crab", 4 => "jelly", _ => "reefFish"
+            0 => "turtle", 1 => "bird", 2 => "otterHead", 3 => "crab", 4 => "bell", 5 => "reefFish", _ => "fly-icon"
         };
 
         internal static void DrawWildlife(this TidalMapView view, float phase, float x, float y, float scale, int facing, int index, IslandWildlifePose action)
@@ -115,14 +116,7 @@ namespace ET.Client
                     float pulse = rest ? .04f * wave : work ? wave : .33f * wave;
                     x += move ? sx * 46 * bob : 0;
                     y -= (rest ? 72 + bob * 2 : 122 + (move ? 18 * Mathf.Sin(2 * t) : bob * 7)) * scale;
-                    float spread = 1 - .30f * pulse;
-                    for (int i = -2; i <= 2; i++)
-                    {
-                        float drift = Mathf.Sin(t + i * .72f) * (rest ? .07f : .23f) - i * .08f;
-                        float length = (rest ? .64f : 1 - .43f * pulse) * (1 - Mathf.Abs(i) * .1f);
-                        layer.Image(art["ribbon"], x + i * 17 * spread * sx, y + 11 * scale, sx * .84f, scale * length, facing * drift);
-                    }
-                    layer.Image(art["jelly"], x, y, sx * spread, scale * (1 + .16f * pulse), facing * .05f * bob);
+                    layer.DrawJelly(view.Studio.Glow, x, y, sx, t, pulse, rest ? .32f : IslandBioluminescence.BellGlow(t), rest);
                     break;
                 case 5:
                     // 尾鳍的支点随鱼身旋转，三条鱼错相变换队形。
@@ -139,6 +133,12 @@ namespace ET.Client
                             facing * size, size, facing * (angle + fin));
                         layer.Image(art["reefFish"], fx, fy, facing * size, size, facing * angle);
                     }
+                    break;
+                case 6:
+                    float light = rest ? .16f : work ? .075f + .925f * Mathf.Pow(Mathf.Sin(t), 4) : .32f + .66f * wave;
+                    x += sx * ((move ? 58 : rest ? 0 : 8) * bob - 26);
+                    y -= scale * (rest ? 10 : 67 + (move ? 25 * Mathf.Sin(t * 2) : 8 * bob));
+                    layer.DrawFirefly(view.Studio.Glow, x, y, sx * 1.28f, Mathf.Sin(t * (move ? 6 : 8)), light, rest);
                     break;
             }
         }

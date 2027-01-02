@@ -675,11 +675,11 @@
     },
     {
       "Id": "jelly",
-      "Name": "水母",
+      "Name": "发光水母",
       "Radius": 21,
       "Height": 24,
       "Width": 24,
-      "Description": "半透明的伞盖有节律地收缩，触手随水流漂荡。"
+      "Description": "伞盖一张一合，细长的触手随波摇曳。入夜后，青蓝色的微光在海面荡开。"
     },
     {
       "Id": "barrel",
@@ -3456,6 +3456,72 @@
       "Scale": 2,
       "X": 1876,
       "Y": 83
+    },
+    {
+      "Id": "climate-aura",
+      "Frame": 0,
+      "W": 96,
+      "H": 96,
+      "Left": -48,
+      "Top": -48,
+      "Scale": 1,
+      "X": 1135,
+      "Y": 1745
+    },
+    {
+      "Id": "climate-fly-wing",
+      "Frame": 0,
+      "W": 66,
+      "H": 60,
+      "Left": -33,
+      "Top": -30,
+      "Scale": 1,
+      "X": 1975,
+      "Y": 448
+    },
+    {
+      "Id": "climate-firefly",
+      "Frame": 0,
+      "W": 90,
+      "H": 66,
+      "Left": -45,
+      "Top": -33,
+      "Scale": 1,
+      "X": 751,
+      "Y": 1178
+    },
+    {
+      "Id": "climate-fly-icon",
+      "Frame": 0,
+      "W": 108,
+      "H": 94,
+      "Left": -54,
+      "Top": -47,
+      "Scale": 1,
+      "X": 1689,
+      "Y": 1819
+    },
+    {
+      "Id": "climate-bell",
+      "Frame": 0,
+      "W": 126,
+      "H": 96,
+      "Left": -63,
+      "Top": -48,
+      "Scale": 1,
+      "X": 1801,
+      "Y": 1826
+    },
+    {
+      "Id": "climate-tendril",
+      "Frame": 0,
+      "W": 38,
+      "H": 96,
+      "Left": -19,
+      "Top": -48,
+      "Scale": 1,
+      "X": 2006,
+      "Y": 1039
     }
   ]
 }

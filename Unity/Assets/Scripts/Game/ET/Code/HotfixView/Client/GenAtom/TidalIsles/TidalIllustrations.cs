@@ -36,9 +36,15 @@ namespace ET.Client
             {
                 case Crab:
                 case Shoal:
-                case Jelly:
                     int frame = (int)(t * (kind == Crab ? 2.1f : 2f) * (16 / (2 * Mathf.PI))) % 16;
                     layer.Image(frames[frame], x, y, sx, scale);
+                    return;
+                case Jelly:
+                    float beat = IslandBioluminescence.BellBeat(item, time);
+                    float glow = IslandBioluminescence.BellGlow(beat);
+                    if (layer != view.Portrait) glow *= 1 - view.Player.Climate.Daylight();
+                    layer.DrawJelly(view.Lights.Wildlife.Art, x, y - scale * IslandBioluminescence.BellLift(beat),
+                        sx * .264f, beat, .38f * (1 - Mathf.Cos(beat)), glow);
                     return;
                 case Boat:
                 case Barrel:
@@ -103,6 +109,8 @@ namespace ET.Client
             // 两个已排序的列表按落脚点归并。人物只占一个独立图集批次，前景放在其上。
             var buildings = view.Controller.VisibleBlocks;
             int cursor = 0;
+            var field = view.Lights.Wildlife;
+            int nextFly = 0;
             foreach (int index in view.Visible)
             {
                 TidalItem item = view.World.Items[index];
@@ -124,6 +132,14 @@ namespace ET.Client
                 }
                 view.DrawItem(layer, item, x, y, (float)item.Size, item.Flip, view.Time);
                 view.SnowOnItem(layer, item, x, y);
+                // 萤火虫紧跟栖息植物所在的深度，前景树冠、人物和房屋仍能遮住它。
+                while (nextFly < field.Flies.Count && field.Flies[nextFly].Plant <= index)
+                {
+                    var fly = field.Flies[nextFly++];
+                    if (fly.Plant != index) continue;
+                    layer.Color = new Color32(255, 255, 255, (byte)(255 * Mathf.Min(1, fly.Intensity * 5)));
+                    layer.DrawFirefly(field.Art, fly.Position.x, fly.Position.y, fly.Scale, fly.Beat, fly.Intensity);
+                }
             }
             while (cursor < buildings.Count) view.DrawBlock(buildings[cursor++]);
         }

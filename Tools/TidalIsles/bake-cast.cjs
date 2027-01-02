@@ -570,6 +570,19 @@ part('campfire',-28,-54,56,70,()=>{
   fire.pit(g)
   fire.flame(g,0)
 })
+// 背包沿用静态图标。手中的火把分别挂接木杆、焰芯与火星。
+part('torch.shaft',-18,-78,36,108,()=>{
+  handle(-72)
+  shape('M-15 -72 L14 -71 L9 -47 L-10 -47Z',grad(-71,24,'#441c27','#9d4932','#693125'),2.4)
+  line('M-12 -67 L11 -61 M-12 -62 L9 -56 M-9 -56 L8 -52',light,2.6)
+  line('M-12 -69 L11 -69','#ff8c1d',3)
+},1.25)
+for(let n=0;n<8;n++)part('torch.f'+n,-23,-55,46,60,()=>require('./paint-campfire.cjs').flame(g,n),1.7)
+part('torch.ember',-4,-6,8,12,()=>{
+  shape('M0 -5 L2 0 L0 5 L-2 0Z','#ff9d26',0)
+  shape('M0 -3 L1 0 L0 3 L-1 0Z','#fff99b',0)
+})
+require('./paint-nightlife.cjs')((id,w,h,paint)=>part(id,-w/2,-h/2,w,h,()=>paint(g),1))
 const atlas=createCanvas(2048,2048),ctx=atlas.getContext('2d')
 let x=3, y=3, row=0
 for(const f of parts){

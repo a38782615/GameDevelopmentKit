@@ -68,6 +68,13 @@ namespace ET.Client
                     site.Crabs.Add(i);
                     extent.x += CrabRange;
                 }
+                // 复用按 Y 排序的物件索引。独立散列不会推进地图或天气的随机序列。
+                else if (item.Kind == Jelly && world.Level[TidalSampling.Index(item.X, item.Y)] < 0)
+                    site.Jellies.Add(i);
+                else if (item.Kind is Grass or Reed or Bloom or Berry or Sprout or Bamboo &&
+                    math.hash(new uint2((uint)world.Seed, (uint)i)) % 6 == 0 &&
+                    world.Level[TidalSampling.Index(item.X, item.Y)] >= 0)
+                    site.FireflyPlants.Add(i);
                 int first = Cell(Limit(center - extent));
                 int last = Cell(Limit(center + extent));
                 for (int y = first / Columns; y <= last / Columns; y++)

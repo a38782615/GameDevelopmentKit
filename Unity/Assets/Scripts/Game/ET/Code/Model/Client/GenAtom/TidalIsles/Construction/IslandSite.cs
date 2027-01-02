@@ -39,6 +39,8 @@ namespace ET.Client
         public float2[] Radii;
         public bool[] Covered;
         public readonly List<int> Crabs = new List<int>();
+        public readonly List<int> Jellies = new List<int>();
+        public readonly List<int> FireflyPlants = new List<int>();
         public readonly List<int> Waiting = new List<int>();
         public readonly IslandRoute Route = new IslandRoute();
     }

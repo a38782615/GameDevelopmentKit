@@ -6,6 +6,8 @@ namespace ET.Client
     public sealed class IslandStudio
     {
         public readonly Dictionary<string, TidalSprite> Art = new Dictionary<string, TidalSprite>();
+        public readonly TidalSprite[] Flames = new TidalSprite[8];
+        public IslandGlowArt Glow;
         public readonly Dictionary<string, IslandRig> Rigs = new Dictionary<string, IslandRig>();
         public readonly IslandOutfit Costume = new IslandOutfit();
         public DRIslandHero Hero;

@@ -12,6 +12,10 @@ namespace ET.Client
             map.Source = new Material(source) { name = "Tidal Light Sources", hideFlags = HideFlags.DontSave };
             map.Mesh = new Mesh { name = "Tidal Light Fans", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
             map.Mesh.MarkDynamic();
+            map.Wildlife.Mesh = new Mesh { name = "Tidal Bioluminescence", hideFlags = HideFlags.DontSave };
+            map.Wildlife.Mesh.MarkDynamic();
+            map.Wildlife.Art = v.GlowArt(false);
+            v.Studio.Glow = v.GlowArt(true);
             map.Commands = new CommandBuffer { name = "Tidal local lights" };
             for (int i = 0; i < map.Directions.Length; i++)
             {
@@ -28,11 +32,12 @@ namespace ET.Client
             map.Commands?.Release();
             UnityEngine.Object.Destroy(map.Mask);
             UnityEngine.Object.Destroy(map.Mesh);
+            UnityEngine.Object.Destroy(map.Wildlife.Mesh);
             UnityEngine.Object.Destroy(map.Source);
             UnityEngine.Object.Destroy(v.Lighting?.Material);
         }
 
-        private const float Height = 26;
+        private const float Height = IslandLightMap.Height;
 
         private static void Vertex(IslandLightMap map, float2 point, float2 offset, Color32 color, float phase, float edge = 0)
         {
@@ -54,20 +59,19 @@ namespace ET.Client
             }
         }
 
-        private static void AppendFan(this IslandLightMap map, IslandSite site, float4 source)
+        private static void AppendFan(this IslandLightMap map, IslandSite site, float4 source, Color32 color, bool wildlife)
         {
             float2 origin = source.xy;
             float radius = source.z;
-            var color = source.w < 0 ? new Color32(255, 200, 124, 255) : new Color32(255, 128, 49, 255);
             int first = map.Vertices.Count;
             float2 scale = .5f / map.Viewport.zw;
             float2 center = .5f + (origin - map.Viewport.xy) * scale;
             Vertex(map, center, default, color, source.w);
-            int stride = site.Pieces.Count == 0 ? 8 : 1;
+            int stride = wildlife ? 16 : site.Pieces.Count == 0 ? 8 : 1;
             for (int i = 0; i < map.Directions.Length; i += stride)
             {
                 float2 dir = map.Directions[i];
-                float distance = site.CastLight(origin, dir, radius, IslandSite.Size);
+                float distance = site.CastLight(origin, dir, radius, wildlife ? 0 : IslandSite.Size);
                 float2 delta = distance * dir;
                 Vertex(map, center + delta * scale, delta / radius, color, source.w, 1);
                 int here = map.Vertices.Count - 1;
@@ -77,21 +81,52 @@ namespace ET.Client
             }
         }
 
+        private static void ClearFans(this IslandLightMap map)
+        {
+            map.Vertices.Clear();
+            map.Coordinates.Clear();
+            map.Colors.Clear();
+            map.Triangles.Clear();
+        }
+
+        private static void UploadFans(this IslandLightMap map, Mesh mesh)
+        {
+            mesh.Clear();
+            mesh.SetVertices(map.Vertices);
+            mesh.SetUVs(0, map.Coordinates);
+            mesh.SetColors(map.Colors);
+            mesh.SetTriangles(map.Triangles, 0, false);
+        }
+
         private static void Rebuild(this IslandLightMap map, IslandSite site)
         {
             map.Revision = site.Revision;
             map.CachedSources = map.Sources;
             map.MeshUpdates++;
-            map.Vertices.Clear();
-            map.Coordinates.Clear();
-            map.Colors.Clear();
-            map.Triangles.Clear();
-            for (int i = 0; i < map.Sources; i++) map.AppendFan(site, map.Emitters[i]);
-            map.Mesh.Clear();
-            map.Mesh.SetVertices(map.Vertices);
-            map.Mesh.SetUVs(0, map.Coordinates);
-            map.Mesh.SetColors(map.Colors);
-            map.Mesh.SetTriangles(map.Triangles, 0, false);
+            map.ClearFans();
+            for (int i = 0; i < map.Sources; i++)
+            {
+                var source = map.Emitters[i];
+                var color = source.w < 0 ? new Color32(255, 200, 124, 255) : new Color32(255, 128, 49, 255);
+                map.AppendFan(site, source, color, false);
+            }
+            map.UploadFans(map.Mesh);
+        }
+
+        private static void GlowFans(this IslandLightMap map, IslandSite site)
+        {
+            // 微光共用光照纹理与顶点暂存区。独立的动态网格不会使固定篝火的遮挡缓存失效。
+            var field = map.Wildlife;
+            var lift = new float2(0, Height);
+            map.ClearFans();
+            foreach (var jelly in field.Jellies)
+                map.AppendFan(site, new float4(jelly.xy + lift, jelly.z, -2),
+                    new Color32(31, 194, 255, (byte)(255 * jelly.w)), true);
+            foreach (var fly in field.Flies)
+                map.AppendFan(site, new float4(fly.Position + lift, 20 + 16 * fly.Intensity, -2),
+                    new Color32(168, 245, 38, (byte)(255 * fly.Intensity)), true);
+            map.UploadFans(field.Mesh);
+            field.MeshUpdates++;
         }
 
         private static void DrawSources(this TidalMapView v)
@@ -109,15 +144,14 @@ namespace ET.Client
                 if (!pair.Value.Burning) continue;
                 map.AddSource(IslandCollision.Center(pair.Key), pair.Value.Radius(), (pair.Key % 97) * .37f);
             }
-            if (map.Sources == 0)
-            {
-                map.Revision = -1;
-                return;
-            }
+            bool glow = map.Wildlife.Jellies.Count + map.Wildlife.Flies.Count > 0;
+            if (map.Sources == 0) map.Revision = -1;
             // 火焰闪动由顶点着色器处理。视口、光源和障碍不变时不重复投射射线或上传网格。
-            if (map.Dirty || map.Sources != map.CachedSources) map.Rebuild(p.Site);
+            else if (map.Dirty || map.Sources != map.CachedSources) map.Rebuild(p.Site);
+            if (glow) map.GlowFans(p.Site);
+            else if (map.Sources == 0) return;
 
-            // 全部可见光源共用一张降采样纹理和一个动态网格，无光时无离屏绘制。
+            // 全部可见光源共用一张降采样纹理，无光时无离屏绘制。
             float ratio = math.min(.5f, 960f / math.max(v.Width, v.Height));
             int width = math.max(1, (int)(v.Width * ratio)), height = math.max(1, (int)(v.Height * ratio));
             if (map.Mask == null || map.Mask.width != width || map.Mask.height != height)
@@ -135,7 +169,8 @@ namespace ET.Client
             commands.Clear();
             commands.SetRenderTarget(map.Mask);
             commands.ClearRenderTarget(false, true, Color.black);
-            commands.DrawMesh(map.Mesh, Matrix4x4.identity, map.Source, 0, 0);
+            if (map.Sources > 0) commands.DrawMesh(map.Mesh, Matrix4x4.identity, map.Source, 0, 0);
+            if (glow) commands.DrawMesh(map.Wildlife.Mesh, Matrix4x4.identity, map.Source, 0, 0);
             Graphics.ExecuteCommandBuffer(commands);
             v.Lighting.Texture = map.Mask;
         }
@@ -168,8 +203,10 @@ namespace ET.Client
             layer.Texture = Texture2D.blackTexture;
             IslandClimate c = v.Player.Climate;
             float day = c.Daylight();
+            v.GatherGlow(day);
             if (day < 1) v.DrawSources();
-            v.Lights.Blackout = day == 0 && v.Lights.Sources == 0;
+            v.Lights.Blackout = day == 0 && v.Lights.Sources == 0 &&
+                v.Lights.Wildlife.Jellies.Count == 0 && v.Lights.Wildlife.Flies.Count == 0;
             if (day < 1 || c.Clouds > .005f)
             {
                 float dusk = math.sin(math.PI * day) * (c.Phase == IslandPhase.Dusk ? 1 : .45f);

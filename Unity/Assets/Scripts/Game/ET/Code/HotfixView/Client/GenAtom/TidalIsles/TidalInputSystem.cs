@@ -127,6 +127,7 @@ namespace ET.Client
             else if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Controller);
             else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Construction);
             else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Pack);
+            else if (pad.rightStickButton.wasPressedThisFrame) v.Act(TidalAction.Torch);
             else if (pad.rightShoulder.wasPressedThisFrame) v.Act(TidalAction.Campfire, -1);
             else if (pad.leftShoulder.wasPressedThisFrame) v.Act(TidalAction.FeedFire, -1);
             else if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.ToggleDoor, v.Player.NearestDoor());
@@ -193,6 +194,7 @@ namespace ET.Client
             }
             if (keys.qKey.wasPressedThisFrame) view.Act(TidalAction.ToggleDoor, view.Player.NearestDoor());
             if (keys.lKey.wasPressedThisFrame) view.Act(TidalAction.Campfire, -1);
+            if (keys.rKey.wasPressedThisFrame) view.Act(TidalAction.Torch);
             if (keys.vKey.wasPressedThisFrame) view.Act(TidalAction.FeedFire, -1);
             if (keys.gKey.wasPressedThisFrame || (ui.Hidden && keys.escapeKey.wasPressedThisFrame))
             {
@@ -305,7 +307,7 @@ namespace ET.Client
                         else if (!ui.Hidden)
                         {
                             bool lit = view.Illuminated(world);
-                            int chosen = lit ? view.Hit(world) : -1;
+                            int chosen = view.Hit(world, lit);
                             int key = view.HitStructure(world, chosen);
                             if (!lit && key != view.Controller.NearDoor && key != view.Controller.NearFire && !view.LitDoor(key)) key = -1;
                             ui.Chosen = key < 0 ? chosen : -1;
@@ -326,7 +328,7 @@ namespace ET.Client
             {
                 Vector2 world = view.Position(p);
                 bool lit = view.Illuminated(world);
-                next = lit ? view.Hit(world) : -1;
+                next = view.Hit(world, lit);
                 int key = view.HitStructure(world, next);
                 if (key >= 0)
                 {
@@ -364,6 +366,7 @@ namespace ET.Client
                 case TidalAction.Sky:
                 case TidalAction.ClockRate:
                 case TidalAction.NextDay:
+                case TidalAction.SeekWildlife:
                 case TidalAction.WeatherEffects:
                     view.ClimateAction(action, index);
                     break;
@@ -375,6 +378,13 @@ namespace ET.Client
                     break;
                 case TidalAction.Stick: break;
                 case TidalAction.ToggleDoor: view.DoorAction(index); break;
+                case TidalAction.Torch:
+                    if (!ui.Paused && !view.Controller.Building && ui.Dialog == TidalAction.None)
+                    {
+                        view.Notify(view.Player.ToggleTorch());
+                        view.ActorDirty = true;
+                    }
+                    break;
                 case TidalAction.Campfire:
                 case TidalAction.FeedFire:
                     view.FireAction(index, action == TidalAction.FeedFire);

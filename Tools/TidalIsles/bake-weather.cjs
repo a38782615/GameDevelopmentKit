@@ -142,6 +142,10 @@ function bake() {
     draw('M0 -5 L2 0 L0 5 L-2 0Z','#ff9824',null)
     draw('M0 -3 L1 0 L0 3 L-1 0Z','#fffd99',null)
   })
+  require('./paint-nightlife.cjs')((id,w,h,paint)=>add(id,0,w,h,paint,1))
+  const jelly=cfg.Species.find(s=>s.Id==='jelly')
+  jelly.Name='发光水母'
+  jelly.Description='伞盖一张一合，细长的触手随波摇曳。入夜后，青蓝色的微光在海面荡开。'
   fs.writeFileSync(json,JSON.stringify(cfg,null,2)+'\n')
   fs.writeFileSync(png,PNG.sync.write(atlas))
   console.log('天候图集',cfg.Frames.filter(f=>f.Id.startsWith(prefix)).length,'frames')

@@ -99,6 +99,7 @@ namespace ET.Client
             var c = v.Controller;
             int selected = v.Controls.Chosen;
             if (selected >= 0 && v.Player.Climate.Phase == IslandPhase.Night &&
+                v.World.Items[selected].Kind != TidalKind.Jelly &&
                 !IslandLightingSystem.LitPoint(v.Player, v.Player.Site.Centers[selected]))
             {
                 v.Controls.Chosen = -1;

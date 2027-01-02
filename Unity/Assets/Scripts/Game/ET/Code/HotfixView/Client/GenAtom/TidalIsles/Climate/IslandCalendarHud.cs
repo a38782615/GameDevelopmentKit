@@ -106,7 +106,11 @@ namespace ET.Client
             string hint = Gamepad.current != null ? "LB / RB 切季  ·  方向键换时段  ·  A 变速  ·  X 下一天  ·  Y 换天气" :
                 "季节与时段可预览，背包和建筑保留。返回地图后继续推进，快进也会加速生存消耗。";
             v.Label(hint, x + 34, y + 513, 816, 38, 17, Brown);
-            v.Label("冬雪会累积，春暖后融化。自然天气随季节变化，本次未加入温度伤害。", x + 34, y + 552, 595, 42, 16, 0x466756);
+            bool active = c.FireflyActivity() >= .004f;
+            v.Label("观察栖息地", x + 34, y + 553, 119, 46, 19, Brown, TextAlignmentOptions.Left);
+            if (active) v.Choice(new Rect(x + 155, y + 555, 198, 43), "寻找萤火虫", TidalAction.SeekWildlife, 0, false);
+            else v.Label("夏季黄昏后可寻萤", x + 155, y + 554, 198, 43, 18, 0x466756);
+            v.Choice(new Rect(x + 365, y + 555, 198, 43), "寻找发光水母", TidalAction.SeekWildlife, 1, false);
             v.Pill(new Rect(x + 659, y + 559, 192, 43), "返回群岛   K", TidalAction.Close);
         }
     }

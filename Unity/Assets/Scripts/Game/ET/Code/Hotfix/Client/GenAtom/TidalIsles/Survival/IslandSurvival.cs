@@ -129,6 +129,30 @@ namespace ET.Client
 
         public static DRIslandItem Gear(string id) => id == null ? null : Tables.Instance.DTIslandItem.Get(id);
 
+        // 快捷键优先使用已有火把。行囊手动换装时不自动切回之前的工具。
+        public static string ToggleTorch(this IslandSurvivor p)
+        {
+            const string id = IslandSurvivor.TorchId;
+            if (p.Health <= 0 || p.WorkTime > 0 || p.Target >= 0 || p.ActionTime > 0) return "请先完成当前动作";
+            if (p.Worn.Hand == id)
+            {
+                p.Use(Gear(id));
+                if (p.StowedHand != null && p.Quantity(p.StowedHand) > 0) p.Use(Gear(p.StowedHand));
+                p.StowedHand = null;
+                return "已收起火把";
+            }
+            var torch = Gear(id);
+            bool make = p.Quantity(id) == 0;
+            if (make)
+            {
+                if (!p.CanCraft(torch)) return "火把材料不足，按 B 查看配方";
+                p.Craft(torch);
+            }
+            p.StowedHand = p.Worn.Hand;
+            p.Use(torch);
+            return make ? "已制作并举起松脂火把" : "已举起松脂火把";
+        }
+
         public static string Advance(this IslandSurvivor p, float dt)
         {
             if (p.Health <= 0 || dt <= 0) return null;
@@ -153,7 +177,11 @@ namespace ET.Client
             float damage = (p.Hunger <= 0 ? 1.8f : 0) + (p.Sanity <= 0 ? .75f : 0);
             p.Health = math.max(0, p.Health - dt * damage);
             string broken = null;
-            if (carryingLight && p.Wear(hand, dt)) broken = hand.Name;
+            if (carryingLight && p.Wear(hand, dt))
+            {
+                if (p.Worn.Hand == null) p.StowedHand = null;
+                broken = hand.Name;
+            }
             if (head != null && head.Calm > 0 && p.Wear(head, dt)) broken = head.Name;
             if (body != null && (body.Calm > 0 || body.Id == "pack") && p.Wear(body, dt)) broken = body.Name;
             return broken == null ? null : $"{broken}耗尽了耐久";

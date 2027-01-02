@@ -8,6 +8,6 @@ namespace ET.Client
         Make, Use, Pose, Speed, Mirror, StopMotion, Frame, Timeline, Undress, Embark, ConfirmStart, Revive,
         Controller, SurvivalSwitch, StickSwitch, Stick, Construction, Tool, Rotate, Plot, Place, ToggleDoor,
         Calendar, Season, DayPhase, Sky, ClockRate, NextDay, WeatherEffects,
-        Campfire, FeedFire
+        Campfire, FeedFire, Torch, SeekWildlife
     }
 }

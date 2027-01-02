@@ -59,6 +59,18 @@ public static class TidalPlayProbe
                 TidalControls ui=view.Controls;
                 switch(p[0])
                 {
+                    case "nightlife":
+                        var wildlife = view.Lights.Wildlife;
+                        var player = view.Player;
+                        Report($"plants={player.Site.FireflyPlants.Count} jellySites={player.Site.Jellies.Count} " +
+                            $"activity={player.Climate.FireflyActivity():F3} flies={wildlife.Flies.Count} jellies={wildlife.Jellies.Count} " +
+                            $"glowMeshes={wildlife.MeshUpdates} torches={player.Quantity(IslandSurvivor.TorchId)} " +
+                            $"fuel={(player.Durability.TryGetValue(IslandSurvivor.TorchId, out float fuel) ? fuel : 0):F2} " +
+                            $"stowed={player.StowedHand} fiber={player.Quantity("fiber")} stage={view.Studio.Animal} " +
+                            $"frozen={view.Studio.Frozen} timeline={view.Studio.Clock:F3}");
+                        if (wildlife.Flies.Count > 0) Report($"fly={wildlife.Flies[0].Position} glow={wildlife.Flies[0].Intensity:F2}");
+                        if (wildlife.Jellies.Count > 0) Report($"jelly={wildlife.Jellies[0]}");
+                        break;
                     case "lights":
                         var survivor = view.Player;
                         var lights = view.Lights;

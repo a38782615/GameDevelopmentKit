@@ -104,7 +104,7 @@ namespace ET.Client
                 v.Chip(new Rect(x, y, 105, 41), "人物", TidalAction.Characters, 0, !animal);
                 v.Chip(new Rect(x + 110, y, 105, 41), "动物", TidalAction.Wildlife, 0, animal);
                 int count = animal ? IslandWildlife.Count : Tables.Instance.DTIslandHero.DataList.Count;
-                float step = animal ? 73 : 82;
+                float step = animal ? 65 : 82;
                 for (int i = 0; i < count; i++)
                 {
                     DRIslandHero other = animal ? null : Tables.Instance.DTIslandHero.DataList[i];
@@ -114,11 +114,11 @@ namespace ET.Client
                     v.Props.Box(r, selected ? 0x245f57 : hover ? 0xf6c375 : 0xfbe8b7, selected ? 0xa46d31 : 0xbc9558, selected ? 2 : 1);
                     if (animal)
                     {
-                        v.Picture(IslandWildlife.Icon(i), new Rect(x + 3, r.y + 3, 66, 61), .94f);
+                        v.Picture(IslandWildlife.Icon(i), new Rect(x + 3, r.y + 3, 66, r.height - 6), .94f);
                     }
                     else v.Studio.Portrait(v.Props, other.Id, x + 40, r.center.y + 4, .52f);
-                    v.Label(animal ? IslandWildlife.Name(i) : other.Name, x + 80, r.y + 5, 128, 32, 23, selected ? Sand : Ink, Left);
-                    v.Label(animal ? IslandWildlife.Habitat(i) : other.Job, x + 80, r.y + 34, 126, 25, 17, selected ? 0xc5e0bd : Brown, Left);
+                    v.Label(animal ? IslandWildlife.Name(i) : other.Name, x + 80, r.y + (animal ? 1 : 5), 128, 32, 23, selected ? Sand : Ink, Left);
+                    v.Label(animal ? IslandWildlife.Habitat(i) : other.Job, x + 80, r.y + (animal ? 30 : 34), 126, 25, 17, selected ? 0xc5e0bd : Brown, Left);
                     v.Button(r, animal ? TidalAction.Animal : TidalAction.Hero, i);
                 }
                 if (animal)
@@ -154,9 +154,11 @@ namespace ET.Client
         {
             IslandStudio s = v.Studio;
             bool animal = s.Animal >= 0;
-            v.Props.Tile(new Rect(x, y, 552, 423), s.Art[s.Animal >= 4 ? "lagoon" : "stage"].UV);
+            bool dark = s.Animal is 4 or 6 || !animal && (test ? s.Costume : v.Player.Worn).Hand == IslandSurvivor.TorchId;
+            v.Props.Tile(new Rect(x, y, 552, 423), s.Art[s.Animal is 4 or 5 ? "lagoon" : "stage"].UV);
+            if (dark) v.Props.Fill(x, y, 552, 423, Tint(0x071729, 201));
             v.Props.Border(new Rect(x, y, 552, 423), 2, Tint(Gold));
-            v.Label(animal ? IslandWildlife.Name(s.Animal) : s.Hero.Name, x + 134, y + 13, 284, 39, 27, Ocean);
+            v.Label(animal ? IslandWildlife.Name(s.Animal) : s.Hero.Name, x + 134, y + 13, 284, 39, 27, dark ? Sand : Ocean);
             if (!test)
             {
                 v.Label("当前穿戴", x, y + 444, 205, 36, 23, Sand, Left);
@@ -300,7 +302,7 @@ namespace ET.Client
                         _ => null
                     } : v.Player.ActionItem;
                     float center = gear.Hand == "spear" ? 32 : 14;
-                    v.Studio.DrawHero(layer, s.Hero, gear, s.Pose, phase, x - center * s.Facing, y + 362, 1.34f, s.Facing, prop);
+                    v.Studio.DrawHero(layer, s.Hero, gear, s.Pose, phase, x - center * s.Facing, y + 362, 1.34f, s.Facing, prop, s.Clock);
                 }
                 if (test)
                 {
@@ -331,7 +333,7 @@ namespace ET.Client
             v.Pill(new Rect(315, 23, 228, 47), p.Survival ? "控制器 C   •   生存开启" : "控制器 C   •   自由模式", TidalAction.Controller);
             v.CalendarBadge();
             v.StickHitbox();
-            x = w * .5f - 276;
+            x = w * .5f - 348;
             SurvivalButtons(v, x, h - 70);
             var c = v.Controller;
             if (c.Inside > 0)
@@ -377,7 +379,15 @@ namespace ET.Client
             v.Pill(new Rect(x, y, 134, 47), "行囊  B", TidalAction.Pack);
             v.Pill(new Rect(x + 143, y, 145, 47), "演练场  T", TidalAction.Studio);
             v.Pill(new Rect(x + 297, y, 129, 47), "建造  J", TidalAction.Construction);
-            v.Pill(new Rect(x + 435, y, 116, 47), "找角色", TidalAction.Locate);
+            var p = v.Player;
+            const string id = IslandSurvivor.TorchId;
+            bool held = p.Worn.Hand == id;
+            string title = held ? "收火把 R" : p.Quantity(id) > 0 ? "举火把 R" : "制火把 R";
+            var button = new Rect(x + 435, y, 136, 47);
+            v.Pill(button, title, TidalAction.Torch);
+            if (held && p.Survival && p.Durability.TryGetValue(id, out float left))
+                v.Props.Fill(button.x + 21, button.yMax - 8, 94 * left / IslandSurvival.Gear(id).Life, 3, Tint(Gold));
+            v.Pill(new Rect(x + 580, y, 116, 47), "找角色", TidalAction.Locate);
         }
     }
 }

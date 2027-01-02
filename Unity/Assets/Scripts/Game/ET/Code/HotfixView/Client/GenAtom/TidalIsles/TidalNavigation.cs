@@ -128,14 +128,15 @@ namespace ET.Client
             if (ui.Matches.Count != 0) view.Focus(ui.Matches[ui.Occurrence], 1);
         }
 
-        internal static int Hit(this TidalMapView view, Vector2 world)
+        internal static int Hit(this TidalMapView view, Vector2 world, bool lit)
         {
-            if (view.Zoom <= .25f) return -1;
+            if (view.Zoom <= .25f || !lit && view.Lights.Wildlife.Jellies.Count == 0) return -1;
             for (int i = view.Visible.Count - 1; i >= 0; i--)
             {
                 int index = view.Visible[i];
                 if (view.Player.Absent(index)) continue;
                 TidalItem item = view.World.Items[index];
+                if (!lit && item.Kind != TidalKind.Jelly) continue;
                 TidalSpecies species = view.Config.Species[(int)item.Kind];
                 float size = (float)item.Size;
                 float dx = world.x - view.Player.Site.Centers[index].x, dy = (float)item.Y - world.y;

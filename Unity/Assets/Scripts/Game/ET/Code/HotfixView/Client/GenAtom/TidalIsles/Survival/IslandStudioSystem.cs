@@ -125,6 +125,7 @@ namespace ET.Client
                     string id = index == 0 ? gear.Head : index == 1 ? gear.Body : gear.Hand;
                     if (id != null)
                     {
+                        if (!test && index == 2) p.StowedHand = null;
                         s.Selected = IslandSurvival.Gear(id);
                         gear.Toggle(s.Selected);
                         if (test && (s.Pose is IslandPose.Treat or IslandPose.Eat)) s.Play(IslandPose.Idle);
@@ -156,6 +157,7 @@ namespace ET.Client
                         }
                         bool animate = p.Health > 0 && p.Quantity(s.Selected.Id) > 0 && (s.Selected.Kind is "Food" or "Remedy");
                         if (animate) s.Play(s.Selected.UsePose());
+                        if (s.Selected.Kind == "Hand") p.StowedHand = null;
                         s.Message = p.Use(s.Selected);
                         if (p.Health <= 0)
                         {
