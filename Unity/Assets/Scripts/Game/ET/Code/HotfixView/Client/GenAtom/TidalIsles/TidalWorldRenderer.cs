@@ -9,6 +9,18 @@ namespace ET.Client
     {
         internal static void PrepareWorld(this TidalMapView view)
         {
+            // 全黑时不必筛选全图物件或上传地表。首次见光时按最新视口重新生成。
+            if (view.Lights.Blackout)
+            {
+                view.Visible.Clear();
+                view.Controller.VisibleBlocks.Clear();
+                view.Terrain.Begin();
+                view.Terrain.End();
+                view.Ground.Begin();
+                view.Ground.End();
+                view.CameraDirty = false;
+                return;
+            }
             float scale = view.Scale();
             float left = view.Width * .5f - view.X * scale, top = view.Height * .5f - view.Y * scale;
             view.Background.Begin();
@@ -52,8 +64,12 @@ namespace ET.Client
             view.Blueprint.Begin(scale, left, top);
             if (view.Zoom > .25f)
             {
-                view.DrawSea();
-                view.DrawVisible();
+                // 无光的黑夜只需刷新操作层。时间、移动、动物和天气模拟仍由各系统推进。
+                if (!view.Lights.Blackout)
+                {
+                    view.DrawSea();
+                    view.DrawVisible();
+                }
                 if (view.Controller.Building) view.DrawPlan();
             }
             view.Motion.End();

@@ -564,6 +564,12 @@ part('stick.knob',-26,-26,52,52,()=>{
 })
 // 按行装箱，独立留出双线性采样的透明边缘。
 parts.sort((a,b)=>b.H-a.H)
+// 追加在排序后，避免重排现有 93 个部件。
+part('campfire',-28,-54,56,70,()=>{
+  const fire=require('./paint-campfire.cjs')
+  fire.pit(g)
+  fire.flame(g,0)
+})
 const atlas=createCanvas(2048,2048),ctx=atlas.getContext('2d')
 let x=3, y=3, row=0
 for(const f of parts){

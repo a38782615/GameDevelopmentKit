@@ -14,11 +14,12 @@ namespace ET.Client
             controller.Building = controller.Drawing = controller.Holding = false;
             controller.Stick = Vector2.zero;
             controller.Move = default;
-            controller.Preview = controller.NearDoor = controller.OverDoor = -1;
+            controller.Preview = controller.NearDoor = controller.OverDoor = controller.NearFire = -1;
             controller.Inside = 0;
             controller.Rotation = 0;
             view.Player = IslandSurvival.Begin(hero, (float2)view.World.Home, controller.Survival);
             view.Player.EnterWorld(view.World);
+            view.Lights.Revision = -1;
             view.Controls.Paused = view.Controls.Hidden = view.Controls.Ecology = false;
             view.Controls.Dialog = TidalAction.None;
             view.Controls.Notice = null;
@@ -60,10 +61,11 @@ namespace ET.Client
             IslandPhase priorPhase = p.Period();
             int priorSeason = p.Climate.SeasonIndex;
             string notice = p.Advance(dt * p.Climate.Speed);
+            if (priorPhase != p.Period()) view.HudDirty = view.MotionDirty = true;
             if (notice != null) view.Notify(notice);
             if (priorSeason != p.Climate.SeasonIndex) view.Notify($"进入{p.Climate.Season.Name}");
-            else if (p.Survival && priorPhase == IslandPhase.Day && p.Period() == IslandPhase.Dusk)
-                view.Notify("日落了，记得在入夜前点灯");
+            else if (priorPhase == IslandPhase.Day && p.Period() == IslandPhase.Dusk)
+                view.Notify("日落了，按 L 放置篝火，或在行囊中装备灯具");
             if (p.Survival && p.Health <= 0)
             {
                 p.Pose = IslandPose.Rest;

@@ -146,7 +146,12 @@ namespace ET.Client
                     {
                         if (s.Selected.Kind == "Building")
                         {
-                            view.StartBuilding(s.Selected.Id == IslandSite.DoorId ? IslandTool.Door : IslandTool.Wall);
+                            view.StartBuilding(s.Selected.Id switch
+                            {
+                                IslandSite.FireId => IslandTool.Campfire,
+                                IslandSite.DoorId => IslandTool.Door,
+                                _ => IslandTool.Wall
+                            });
                             return;
                         }
                         bool animate = p.Health > 0 && p.Quantity(s.Selected.Id) > 0 && (s.Selected.Kind is "Food" or "Remedy");

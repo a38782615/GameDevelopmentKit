@@ -72,20 +72,18 @@ namespace ET.Client
             if (view.CameraDirty || view.MotionDirty || view.HudDirty || view.ActorDirty)
             {
                 long start = Stopwatch.GetTimestamp();
-                bool redrawActor = view.ActorDirty || view.MotionDirty || view.HudDirty || view.CameraDirty;
+                bool wasBlack = view.Lights.Blackout;
+                view.DrawLighting();
+                if (wasBlack != view.Lights.Blackout) view.CameraDirty = true;
                 view.ApplyClimate();
                 if (view.CameraDirty) view.MotionDirty = true;
                 if (view.CameraDirty) view.PrepareWorld();
                 if (view.HudDirty) view.DrawHud();
                 if (view.MotionDirty) view.Animate();
-                if (redrawActor)
-                {
-                    if (!view.InStudio() || view.Actor.Quads != 0) view.DrawActor();
-                    if (!view.InStudio() || view.Lighting.Quads != 0) view.DrawLighting();
-                    view.DrawWeather();
-                    if (view.InStudio() || view.Stage.Quads != 0) view.DrawStage();
-                    view.ActorDirty = false;
-                }
+                if (!view.InStudio() || view.Actor.Quads != 0) view.DrawActor();
+                view.DrawWeather();
+                if (view.InStudio() || view.Stage.Quads != 0) view.DrawStage();
+                view.ActorDirty = false;
                 view.LastDrawMs = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
             }
             view.Tooltip();
@@ -166,6 +164,8 @@ namespace ET.Client
             view.Studio.Bind(cast, sheet.text);
             Texture2D grain = await view.LoadAsync<Texture2D>($"{TexturePath}Grain.png");
             Shader shader = await view.LoadAsync<Shader>("Assets/Res/Shader/Map/TidalTerrain.shader");
+            Shader sourceShader = await view.LoadAsync<Shader>("Assets/Res/Shader/Map/TidalLightSource.shader");
+            Shader lightingShader = await view.LoadAsync<Shader>("Assets/Res/Shader/Map/TidalLighting.shader");
             TMP_FontAsset source = await view.LoadAsync<TMP_FontAsset>("Assets/Res/Font/MaShanZheng-RegularSDF.asset");
             view.Token.ThrowIfCancellationRequested();
             view.PrepareSprites();
@@ -198,8 +198,8 @@ namespace ET.Client
             view.Motion = view.Layer("Sea and wildlife", view.Atlas);
             view.Actor = view.Layer("Survivor", cast);
             view.Foreground = view.Layer("Foreground", view.Atlas);
-            view.Lighting = view.Layer("Daylight", cast);
             view.Weather = view.Layer("Precipitation", view.Atlas);
+            view.CreateLights(sourceShader, lightingShader);
             view.Blueprint = view.Layer("Building plan", view.Atlas);
             view.Chart = view.Layer("Chart", null);
             view.Hud = view.Layer("Controls", view.Atlas);
@@ -210,7 +210,7 @@ namespace ET.Client
             Vector4 pixel = view.Studio.Art["white"].UV;
             float u = (pixel.x + pixel.z) / 2, v = (pixel.y + pixel.w) / 2;
             var white = new TidalSprite { UV = new Vector4(u, v, u, v) };
-            view.Props.White = view.Stage.White = view.Actor.White = view.Lighting.White = view.Joystick.White = white;
+            view.Props.White = view.Stage.White = view.Actor.White = view.Joystick.White = white;
         }
 
         private static void Upload(this TidalMapView view, TidalWorld world)
@@ -255,6 +255,7 @@ namespace ET.Client
             // TMP_FontAsset.OnDestroy 同时释放本局的动态材质与字形图集。
             UnityEngine.Object.Destroy(view.Font);
             UnityEngine.Object.Destroy(view.TerrainMaterial);
+            view.ReleaseLights();
             UnityEngine.Object.Destroy(view.GroundTexture);
             UnityEngine.Object.Destroy(view.ChartTexture);
             if (GameEntry.Resource == null) return;

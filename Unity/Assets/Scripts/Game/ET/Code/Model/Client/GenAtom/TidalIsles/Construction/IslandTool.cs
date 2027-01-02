@@ -5,6 +5,7 @@ namespace ET.Client
         Cottage,
         Wall,
         Door,
-        Remove
+        Remove,
+        Campfire
     }
 }

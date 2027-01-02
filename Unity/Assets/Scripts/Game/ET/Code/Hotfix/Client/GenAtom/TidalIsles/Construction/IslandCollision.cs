@@ -118,7 +118,8 @@ namespace ET.Client
                 for (int x = first % Columns; x <= last % Columns; x++)
                 {
                     int cell = x + y * Columns;
-                    if ((site.Blocks[cell] != IslandBlock.Empty || site.Areas[cell] > 0) && FitsCell(pos, r, cell)) return false;
+                    if ((site.Blocks[cell] != IslandBlock.Empty || site.Areas[cell] > 0 || site.Fires.ContainsKey(cell)) &&
+                        FitsCell(pos, r, cell)) return false;
                     var nearby = site.Nearby[cell];
                     if (nearby == null) continue;
                     foreach (int n in nearby)
@@ -227,6 +228,8 @@ namespace ET.Client
                     int cell = x + y * Columns;
                     if (site.Blocks[cell] is IslandBlock.Brick or IslandBlock.Door)
                         Wall(from - Center(cell), delta, Half + radius, ref time, ref normal);
+                    else if (site.Fires.Count > 0 && site.Fires.ContainsKey(cell))
+                        Ellipse(from - Center(cell), delta, new float2(18, 12) + radius, ref time, ref normal);
                     List<int> items = site.Nearby[cell];
                     if (items == null) continue;
                     foreach (int i in items)

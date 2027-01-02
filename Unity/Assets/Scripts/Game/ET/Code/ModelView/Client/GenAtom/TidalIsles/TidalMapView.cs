@@ -49,6 +49,7 @@ namespace ET.Client
         public TidalLayer Actor;
         public TidalLayer Foreground;
         public TidalLayer Lighting;
+        public readonly IslandLightMap Lights = new IslandLightMap();
         public TidalLayer Weather;
         public readonly IslandAtmosphere Atmosphere = new IslandAtmosphere();
         public TidalLayer Blueprint;

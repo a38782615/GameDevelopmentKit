@@ -11,6 +11,7 @@ namespace ET.Client
         public int End = -1;
         public int Bricks;
         public int Doors;
+        public int Fires;
         public string Error;
         public readonly List<int> Cells = new List<int>(32);
         public readonly List<IslandBlock> Blocks = new List<IslandBlock>(32);

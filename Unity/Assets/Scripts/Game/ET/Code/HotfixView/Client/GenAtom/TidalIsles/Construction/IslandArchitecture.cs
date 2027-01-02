@@ -22,6 +22,10 @@ namespace ET.Client
             blocks.Clear();
             foreach (int key in v.Player.Site.Pieces)
                 if (v.Visible(Center(key))) blocks.Add(key);
+            if (v.Player.Site.Fires.Count == 0) return;
+            foreach (int key in v.Player.Site.Fires.Keys)
+                if (v.Visible(Center(key))) blocks.Add(key);
+            blocks.Sort();
         }
 
         internal static void DrawShelterMarkers(this TidalMapView v)
@@ -30,7 +34,8 @@ namespace ET.Client
             foreach (int key in v.Controller.VisibleBlocks)
             {
                 float2 at = Center(key) - Half;
-                v.Ground.Fill(at.x, at.y, Size, Size, Tint(site.Blocks[key].Door() ? 0xffdb84 : 0x903729));
+                int color = site.Fires.ContainsKey(key) ? 0xf38732 : site.Blocks[key].Door() ? 0xffdb84 : 0x903729;
+                v.Ground.Fill(at.x, at.y, Size, Size, Tint(color));
             }
         }
 
@@ -66,8 +71,7 @@ namespace ET.Client
             foreach (int key in v.Controller.VisibleBlocks)
             {
                 float2 pos = Center(key) - Half;
-                bool open = site.Blocks[key] == IslandBlock.OpenDoor;
-                if (open) continue;
+                if (site.Blocks[key] is IslandBlock.OpenDoor or IslandBlock.Empty) continue;
                 layer.Fill(pos.x + 9, pos.y + 9, Size + 3, Size + 3, Tint(Shadow, 40));
                 layer.Fill(pos.x + 5, pos.y + 5, Size + 3, Size + 3, Tint(Shadow, 52));
             }
@@ -86,6 +90,11 @@ namespace ET.Client
             var block = site.Blocks[key];
             float2 at = Center(key);
             var layer = v.DepthLayer(at.y);
+            if (site.Fires.TryGetValue(key, out var fire))
+            {
+                v.DrawFire(layer, at, key, fire.Radius() / IslandCampfire.Range);
+                return;
+            }
             bool side = block.Door() && site.SideDoor(key);
             layer.Color = Color.white;
             if (key == v.Controller.OverDoor || key == v.Controller.NearDoor && !v.Controller.Building)
@@ -104,10 +113,33 @@ namespace ET.Client
             if (block == IslandBlock.Brick) v.SnowOnBlock(layer, at);
         }
 
+        private static void DrawFire(this TidalMapView v, TidalLayer layer, float2 at, int key, float strength)
+        {
+            layer.Color = Color.white;
+            layer.Image(v.Sprites["climate-fire-pit"][0], at.x, at.y);
+            if (strength <= 0) return;
+            float t = v.Time + key % 97 * .37f;
+            TidalSprite[] flames = v.Sprites["climate-fire-flame"];
+            float wind = v.Player.Climate.Wind * (.084f + .053f * math.sin(t * 4.2f));
+            float height = strength * (1 + .046f * math.sin(t * 12.6f));
+            layer.Image(flames[(int)(t * 14) % flames.Length], at.x, at.y - height * 25,
+                .44f + strength * .56f, height, 0, -wind);
+            var spark = v.Sprites["climate-fire-spark"][0];
+            for (int i = 0; i < 5; i++)
+            {
+                float life = math.frac(t * (.78f + i * .07f) + i * .618f);
+                float drift = math.sin(t * 4.6f + i * 5) * 4 + wind * life * 92;
+                float size = (.35f + .15f * math.sin(t + i)) * strength;
+                layer.Color = Tint(0xffffff, (byte)(255 * (1 - life * life)));
+                layer.Image(spark, at.x + drift + (i - 2) * 6, at.y - strength * (16 + life * 56), size, size, wind);
+            }
+            layer.Color = Color.white;
+        }
+
         internal static int HitStructure(this TidalMapView v, Vector2 world, int item)
         {
             var site = v.Player.Site;
-            if (site.Pieces.Count == 0 || v.Zoom <= .25f) return -1;
+            if ((site.Pieces.Count == 0 && site.Fires.Count == 0) || v.Zoom <= .25f) return -1;
             float2 point = new float2(world.x, world.y);
             int hit = Cell(point);
             if (hit < 0) return -1;
@@ -117,9 +149,11 @@ namespace ET.Client
             for (int dy = 2; dy >= 0; dy--)
             {
                 int key = hit + Columns * dy;
-                if (key >= Count || site.Blocks[key] == IslandBlock.Empty) continue;
+                if (key >= Count) continue;
+                bool fire = site.Fires.TryGetValue(key, out var pit);
+                if (!fire && site.Blocks[key] == IslandBlock.Empty) continue;
                 float2 at = Center(key);
-                float height = site.Blocks[key] == IslandBlock.Brick ? 62 : 57;
+                float height = fire ? (pit.Burning ? 48 : 13) : site.Blocks[key] == IslandBlock.Brick ? 62 : 57;
                 if (point.y < at.y - height || point.y > at.y + Half) continue;
                 if (item >= 0 && v.World.Items[item].Y >= at.y) return -1;
                 if (site.Blocks[key] == IslandBlock.OpenDoor && dy > 0 && point.y > at.y - 40 && math.abs(point.x - at.x) < 12)
@@ -154,7 +188,13 @@ namespace ET.Client
                 int color = bad ? 0xff5542 : remove ? 0xff9b55 : door ? 0xffce58 : 0x68f2c9;
                 var outline = new Rect(at.x - Half, at.y - Half, Size, Size);
                 layer.Fill(outline.x, outline.y, Size, Size, Tint(color, (byte)(next == IslandBlock.Empty && !remove ? 60 : 119)));
-                if (!bad && next != IslandBlock.Empty)
+                if (!bad && c.Tool == IslandTool.Campfire)
+                {
+                    layer.Color = Tint(0xffffff, 220);
+                    layer.Image(v.Sprites["climate-fire-pit"][0], at.x, at.y + 6, .8f, .8f);
+                    layer.Image(v.Sprites["climate-fire-flame"][0], at.x, at.y - 9, .56f, .56f);
+                }
+                else if (!bad && next != IslandBlock.Empty)
                 {
                     bool side = c.Tool == IslandTool.Cottage ? (c.Rotation & 1) != 0 : v.Player.Site.SideDoor(key);
                     layer.Color = Tint(0xffffff, 214);

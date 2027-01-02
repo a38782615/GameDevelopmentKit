@@ -59,6 +59,18 @@ public static class TidalPlayProbe
                 TidalControls ui=view.Controls;
                 switch(p[0])
                 {
+                    case "lights":
+                        var survivor = view.Player;
+                        var lights = view.Lights;
+                        var mask = lights.Mask;
+                        Report($"sun={survivor.Climate.Daylight():F3} hand={survivor.Worn.Hand} sources={lights.Sources} black={lights.Blackout} " +
+                            $"overlay={view.Lighting.Quads} mask={mask?.width}x{mask?.height} lightMeshes={lights.MeshUpdates} fires={survivor.Site.Fires.Count} " +
+                            $"kits={survivor.Quantity(IslandSite.FireId)} nearFire={view.Controller.NearFire} " +
+                            $"firelit={survivor.Site.Firelit(survivor.Position)} wood={survivor.Quantity("wood")} twigs={survivor.Quantity("twig")}");
+                        foreach (var pair in survivor.Site.Fires)
+                            Report($"cell={pair.Key} at={IslandCollision.Center(pair.Key)} lit={pair.Value.Burning} " +
+                                $"radius={pair.Value.Radius():F2} fuel={pair.Value.Fuel:F2}");
+                        break;
                     case "climate":
                         IslandClimate climate = view.Player.Climate;
                         Report($"day={climate.Day} year={climate.Year} season={climate.Season.Id} seasonDay={climate.SeasonDay} " +

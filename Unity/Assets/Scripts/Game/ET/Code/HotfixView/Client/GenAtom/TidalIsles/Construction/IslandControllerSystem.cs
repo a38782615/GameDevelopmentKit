@@ -97,12 +97,21 @@ namespace ET.Client
         internal static void RefreshContext(this TidalMapView v)
         {
             var c = v.Controller;
+            int selected = v.Controls.Chosen;
+            if (selected >= 0 && v.Player.Climate.Phase == IslandPhase.Night &&
+                !IslandLightingSystem.LitPoint(v.Player, v.Player.Site.Centers[selected]))
+            {
+                v.Controls.Chosen = -1;
+                v.HudDirty = v.MotionDirty = true;
+            }
             int near = v.Player.NearestDoor();
+            int fire = v.Player.NearestFire();
             int cell = IslandCollision.Cell(v.Player.Position);
             int area = cell < 0 ? 0 : v.Player.Site.Areas[cell];
-            if (c.Inside == area && c.NearDoor == near) return;
+            if (c.Inside == area && c.NearDoor == near && c.NearFire == fire) return;
             c.Inside = area;
             c.NearDoor = near;
+            c.NearFire = fire;
             v.HudDirty = v.MotionDirty = true;
         }
 
@@ -137,7 +146,7 @@ namespace ET.Client
                 x, y + 130, 485, 45, 18, Brown, TMPro.TextAlignmentOptions.Left);
             v.Label("屏幕摇杆", x, y + 184, 145, 45, 24, Ink, TMPro.TextAlignmentOptions.Left);
             v.Pill(new Rect(x + 258, y + 183, 223, 46), c.ShowStick ? "显示中  ·  点击隐藏" : "已隐藏  ·  点击显示", TidalAction.StickSwitch);
-            v.Label("拖动摇杆行走，推至外圈奔跑。也可用 WASD 和 Shift，或手柄左摇杆和右扳机。按 Q 或手柄 A 键开关门。",
+            v.Label("摇杆、WASD 或手柄移动，Shift 或右扳机奔跑。Q 或 A 键开关门。L 或右肩键生火、熄火，V 或左肩键添柴。",
                 x, y + 244, 481, 81, 19, Brown, TMPro.TextAlignmentOptions.TopLeft);
             v.Hud.Fill(x, y + 326, 482, 1.5f, Tint(Brown, 116));
             v.Label(Gamepad.current != null ? "手柄 A 切换生存，X 切换摇杆，B 返回。" :

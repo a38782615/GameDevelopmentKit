@@ -27,6 +27,7 @@ namespace ET.Client
             c.Rotation = 0;
             if (v.Zoom < .65f) v.Go(v.Player.Position.x, v.Player.Position.y, 1);
             if (tool == IslandTool.Cottage && v.Player.Site.Pieces.Count == 0) v.SuggestSite();
+            else if (tool == IslandTool.Campfire) v.SuggestFire();
             else
             {
                 int key = Cell(new float2(v.X, v.Y));
@@ -85,12 +86,65 @@ namespace ET.Client
             v.Go(pos.x, pos.y, Mathf.Max(1.65f, v.Zoom));
         }
 
+        private static void SuggestFire(this TidalMapView v)
+        {
+            var c = v.Controller;
+            int key = v.Player.FindFireSite(c.Plan);
+            if (key < 0)
+            {
+                key = Cell(v.Player.Position);
+                v.ShowPlan(key, key, true);
+                v.Notify("附近没有干燥空地，请手动选址");
+            }
+            c.Preview = key;
+            c.FixedPreview = true;
+            float2 at = Center(key);
+            v.Go(at.x, at.y, Mathf.Max(1.4f, v.Zoom));
+        }
+
+        internal static void FireAction(this TidalMapView v, int cell, bool feed)
+        {
+            if (v.Controller.Building || v.Controls.Dialog != TidalAction.None || v.Controls.Paused) return;
+            var p = v.Player;
+            if (cell < 0) cell = p.NearestFire();
+            if (cell >= 0 || feed)
+            {
+                v.Notify(p.Tend(cell, feed));
+            }
+            else
+            {
+                var plan = v.Controller.Plan;
+                if (p.FindFireSite(plan) < 0 || !p.Construct(plan))
+                {
+                    v.Notify(plan.Error ?? "当前无法放置篝火");
+                    return;
+                }
+                p.Stop();
+                cell = plan.End;
+                v.CameraDirty = true;
+                v.Notify(p.Site.Fires[cell].Burning ? "篝火已点燃  •  靠近按 L 开关" : "篝火已放置，按 V 添柴点燃");
+            }
+            if (cell >= 0 && p.NearestFire() == cell)
+            {
+                float2 at = Center(cell);
+                if (v.Zoom <= .25f || math.abs(at.x - v.X) > v.HalfWidth * .8f || math.abs(at.y - v.Y) > v.HalfHeight * .7f)
+                    v.Go(at.x, at.y, Mathf.Max(1, v.Zoom));
+            }
+            v.Controls.Chosen = -1;
+            v.HudDirty = v.MotionDirty = true;
+        }
+
         internal static void ChooseTool(this TidalMapView v, IslandTool tool)
         {
             var c = v.Controller;
             c.Tool = tool;
             c.Drawing = false;
             v.Controls.Notice = null;
+            if (tool == IslandTool.Campfire)
+            {
+                v.SuggestFire();
+                return;
+            }
             int at = c.Preview < 0 ? Cell(new float2(v.X, v.Y)) : c.Preview;
             v.ShowPlan(at, at, true);
         }
@@ -116,7 +170,8 @@ namespace ET.Client
                     v.ShowPlan(c.Preview, c.Preview, true);
                     break;
                 case TidalAction.Plot:
-                    v.SuggestSite();
+                    if (c.Tool == IslandTool.Campfire) v.SuggestFire();
+                    else v.SuggestSite();
                     break;
                 case TidalAction.Place:
                     v.PlacePlan(true);
@@ -148,8 +203,10 @@ namespace ET.Client
                     p.Site.Rooms == 0 ? "房间已敞开，室内阴影消失" : $"房间已敞开  •  剩余 {p.Site.Rooms} 间";
             else if (c.Tool == IslandTool.Door)
                 message = "已安装木门，结束建造后可点击开合";
+            else if (c.Tool == IslandTool.Campfire)
+                message = p.Site.Fires[c.Preview].Burning ? "篝火已点燃  •  靠近按 L 开关" : "篝火已放置，按 V 添柴点燃";
             else if (c.Tool == IslandTool.Remove)
-                message = $"已回收  砖块 ×{-c.Plan.Bricks}  木门 ×{-c.Plan.Doors}";
+                message = $"已回收  砖块 ×{-c.Plan.Bricks}  木门 ×{-c.Plan.Doors}  篝火 ×{-c.Plan.Fires}";
             else if (p.Site.SmallRoom > 0)
                 message = $"仅围出 {p.Site.SmallRoom} 格，内部至少需要 {MinimumArea} 格";
             else if (p.Site.WetRooms > 0)
@@ -159,7 +216,8 @@ namespace ET.Client
             c.Drawing = c.FixedPreview = false;
             v.CameraDirty = v.MotionDirty = v.HudDirty = true;
             v.Controls.Notice = null;
-            if (c.Tool == IslandTool.Cottage)
+            if (c.Tool == IslandTool.Campfire) v.EndBuilding();
+            else if (c.Tool == IslandTool.Cottage)
             {
                 v.EndBuilding();
                 // 近处落屋后兼顾人物和新房，避免小屏幕下玩家被左下角小地图遮住。
@@ -186,6 +244,7 @@ namespace ET.Client
             if (keys.digit2Key.wasPressedThisFrame) v.ChooseTool(IslandTool.Wall);
             if (keys.digit3Key.wasPressedThisFrame) v.ChooseTool(IslandTool.Door);
             if (keys.digit4Key.wasPressedThisFrame) v.ChooseTool(IslandTool.Remove);
+            if (keys.digit5Key.wasPressedThisFrame) v.ChooseTool(IslandTool.Campfire);
             if (keys.rKey.wasPressedThisFrame) v.BuildAction(TidalAction.Rotate, 0);
             if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame)
             {

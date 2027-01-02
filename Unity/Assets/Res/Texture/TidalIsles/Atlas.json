@@ -3346,6 +3346,116 @@
       "Scale": 0.75,
       "X": 720,
       "Y": 307
+    },
+    {
+      "Id": "climate-fire-pit",
+      "Frame": 0,
+      "W": 112,
+      "H": 68,
+      "Left": -28,
+      "Top": -17,
+      "Scale": 2,
+      "X": 1900,
+      "Y": 530
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 0,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1952,
+      "Y": 601
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 1,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1952,
+      "Y": 725
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 2,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1910,
+      "Y": 1039
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 3,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1900,
+      "Y": 1702
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 4,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1594,
+      "Y": 1731
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 5,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1464,
+      "Y": 1736
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 6,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1299,
+      "Y": 1738
+    },
+    {
+      "Id": "climate-fire-flame",
+      "Frame": 7,
+      "W": 92,
+      "H": 120,
+      "Left": -23,
+      "Top": -30,
+      "Scale": 2,
+      "X": 1040,
+      "Y": 1745
+    },
+    {
+      "Id": "climate-fire-spark",
+      "Frame": 0,
+      "W": 16,
+      "H": 24,
+      "Left": -4,
+      "Top": -6,
+      "Scale": 2,
+      "X": 1876,
+      "Y": 83
     }
   ]
 }

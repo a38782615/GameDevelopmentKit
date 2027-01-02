@@ -113,8 +113,8 @@ namespace ET.Client
                 if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.Place);
                 else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Rotate);
                 else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Plot);
-                else if (pad.rightShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 1) % 4);
-                else if (pad.leftShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 3) % 4);
+                else if (pad.rightShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 1) % 5);
+                else if (pad.leftShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 4) % 5);
                 else
                 {
                     int x = (pad.dpad.right.wasPressedThisFrame ? 1 : 0) - (pad.dpad.left.wasPressedThisFrame ? 1 : 0);
@@ -127,6 +127,8 @@ namespace ET.Client
             else if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Controller);
             else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Construction);
             else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Pack);
+            else if (pad.rightShoulder.wasPressedThisFrame) v.Act(TidalAction.Campfire, -1);
+            else if (pad.leftShoulder.wasPressedThisFrame) v.Act(TidalAction.FeedFire, -1);
             else if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.ToggleDoor, v.Player.NearestDoor());
         }
 
@@ -190,6 +192,8 @@ namespace ET.Client
                 return;
             }
             if (keys.qKey.wasPressedThisFrame) view.Act(TidalAction.ToggleDoor, view.Player.NearestDoor());
+            if (keys.lKey.wasPressedThisFrame) view.Act(TidalAction.Campfire, -1);
+            if (keys.vKey.wasPressedThisFrame) view.Act(TidalAction.FeedFire, -1);
             if (keys.gKey.wasPressedThisFrame || (ui.Hidden && keys.escapeKey.wasPressedThisFrame))
             {
                 ui.Hidden = !ui.Hidden;
@@ -300,10 +304,13 @@ namespace ET.Client
                         }
                         else if (!ui.Hidden)
                         {
-                            int chosen = view.Hit(world);
+                            bool lit = view.Illuminated(world);
+                            int chosen = lit ? view.Hit(world) : -1;
                             int key = view.HitStructure(world, chosen);
+                            if (!lit && key != view.Controller.NearDoor && key != view.Controller.NearFire && !view.LitDoor(key)) key = -1;
                             ui.Chosen = key < 0 ? chosen : -1;
-                            if (key >= 0 && view.Player.Site.Blocks[key].Door()) view.DoorAction(key);
+                            if (key >= 0 && view.Player.Site.Fires.ContainsKey(key)) view.FireAction(key, false);
+                            else if (key >= 0 && view.Player.Site.Blocks[key].Door()) view.DoorAction(key);
                             else if (key >= 0) view.Notify("砖墙  •  按 J 可改装木门或拆除");
                             else if (chosen < 0 && !ui.Ecology) view.Travel(world);
                             view.HudDirty = view.MotionDirty = true;
@@ -318,14 +325,15 @@ namespace ET.Client
             if (inside && !touch && button < 0 && !ui.Dragging && !ui.Hidden && !view.Controller.Building && ui.Dialog == TidalAction.None && !view.CameraDirty)
             {
                 Vector2 world = view.Position(p);
-                next = view.Hit(world);
+                bool lit = view.Illuminated(world);
+                next = lit ? view.Hit(world) : -1;
                 int key = view.HitStructure(world, next);
                 if (key >= 0)
                 {
                     next = -1;
-                    if (view.Player.Site.Blocks[key].Door()) door = key;
+                    if (view.Player.Site.Blocks[key].Door() && (lit || view.LitDoor(key))) door = key;
                 }
-                if (ui.Ecology && Mathf.Abs(world.x) < TidalWorld.Width / 2 && Mathf.Abs(world.y) < TidalWorld.Height / 2)
+                if (lit && ui.Ecology && Mathf.Abs(world.x) < TidalWorld.Width / 2 && Mathf.Abs(world.y) < TidalWorld.Height / 2)
                     ui.HoverZone = view.World.Area[TidalSampling.Index(world.x, world.y)];
             }
             if (ui.Hovered != next || view.Controller.OverDoor != door)
@@ -367,6 +375,10 @@ namespace ET.Client
                     break;
                 case TidalAction.Stick: break;
                 case TidalAction.ToggleDoor: view.DoorAction(index); break;
+                case TidalAction.Campfire:
+                case TidalAction.FeedFire:
+                    view.FireAction(index, action == TidalAction.FeedFire);
+                    break;
                 case TidalAction.Construction:
                 case TidalAction.Tool:
                 case TidalAction.Rotate:

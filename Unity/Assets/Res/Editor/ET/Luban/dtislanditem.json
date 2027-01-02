@@ -588,5 +588,28 @@
     "Armor": 0,
     "Light": 0,
     "Calm": 0
+  },
+  {
+    "Id": "campfire",
+    "Name": "篝火",
+    "Kind": "Building",
+    "Info": "在干燥地面架起篝火。靠近后按 L 点火或熄灭，可用木料和树枝添柴。",
+    "Cost": [
+      [
+        "wood",
+        2
+      ],
+      [
+        "fiber",
+        2
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
   }
 ]

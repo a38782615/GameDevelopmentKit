@@ -14,6 +14,7 @@ namespace ET.Client
         public float2 Move;
         public bool Run;
         public int NearDoor = -1;
+        public int NearFire = -1;
         public int OverDoor = -1;
         public int Inside;
         public bool Building;

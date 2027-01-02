@@ -17,10 +17,13 @@ namespace ET.Client
         public const float CrabRange = 22;
         public const string BrickId = "brick";
         public const string DoorId = "door";
+        public const string FireId = "campfire";
 
         public TidalWorld World;
         public readonly IslandBlock[] Blocks = new IslandBlock[Count];
         public readonly List<int> Pieces = new List<int>(64);
+        public readonly Dictionary<int, IslandCampfire> Fires = new Dictionary<int, IslandCampfire>();
+        public readonly Stack<float> RecoveredFuel = new Stack<float>();
         public readonly int[] Areas = new int[Count];
         public readonly List<int> Floor = new List<int>(64);
         public readonly int[] Regions = new int[Count];

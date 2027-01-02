@@ -139,8 +139,10 @@ namespace ET.Client
             var head = Gear(p.Worn.Head);
             var body = Gear(p.Worn.Body);
             var hand = Gear(p.Worn.Hand);
-            bool lit = hand != null && hand.Light > 0;
+            p.Site.Burn(dt);
+            bool carryingLight = hand.HandRange() > 0;
             IslandPhase period = p.Period();
+            bool lit = carryingLight || period != IslandPhase.Day && p.Site.Firelit(p.Position);
             float hunger = p.Hero.FoodPerDay * (p.Worn.Body == "pack" ? .75f : 1) / Day;
             if (p.Pose == IslandPose.Run) hunger *= 1.45f;
             p.Hunger = math.max(0, p.Hunger - hunger * dt);
@@ -151,7 +153,7 @@ namespace ET.Client
             float damage = (p.Hunger <= 0 ? 1.8f : 0) + (p.Sanity <= 0 ? .75f : 0);
             p.Health = math.max(0, p.Health - dt * damage);
             string broken = null;
-            if (lit && p.Wear(hand, dt)) broken = hand.Name;
+            if (carryingLight && p.Wear(hand, dt)) broken = hand.Name;
             if (head != null && head.Calm > 0 && p.Wear(head, dt)) broken = head.Name;
             if (body != null && (body.Calm > 0 || body.Id == "pack") && p.Wear(body, dt)) broken = body.Name;
             return broken == null ? null : $"{broken}耗尽了耐久";

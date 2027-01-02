@@ -59,7 +59,7 @@ namespace ET.Client
                 if (ui.Chosen >= 0) view.Entry(w);
                 else if (ui.Ecology) view.Legend(w);
             }
-            if (!string.IsNullOrEmpty(ui.Notice))
+            if (!ui.Hidden && !string.IsNullOrEmpty(ui.Notice))
             {
                 float noticeY = h - (view.Controller.Building ? 191 : 126);
                 view.Hud.Fill(w * .5f - 235, noticeY, 470, 44, Tint(Deep, 235));
@@ -263,9 +263,9 @@ namespace ET.Client
             }
             else
             {
-                const string guide = "摇杆、WASD 或点击空地移动。Shift 奔跑，点物件可采集。B 行囊，T 演练场，C 控制器和生存开关。\n\n" +
-                    "J 建造，围出至少 10 格净空遮阴挡雨。点门或按 Q 开合。K 查看时序与天候，可预览四季雨雪。\n\n" +
-                    "E 生态图，M 全图，H 起始海滩，空格暂停，G 隐藏界面，F 最大化。点击左上角种子可重新生成。";
+                const string guide = "摇杆、WASD 或点地移动，Shift 奔跑。点物件采集。B 行囊，T 演练场，C 控制器和生存。\n\n" +
+                    "L 放置或开关篝火，V 添柴。J 建造，围出 10 格以上可挡雨。Q 开关门。K 查看四季天气。\n\n" +
+                    "E 生态图，M 全图，H 起始海滩，空格暂停，G 隐藏界面，F 最大化。点种子可重建地图。";
                 view.Label(guide, x, y + 89, 426, 245, 20, Ink, TextAlignmentOptions.TopLeft);
                 view.Pill(new Rect(w / 2 - 126, y + 348, 252, 48), ui.Saving ? "正在导出" : "导出地图数据 • JSON", TidalAction.Save);
             }

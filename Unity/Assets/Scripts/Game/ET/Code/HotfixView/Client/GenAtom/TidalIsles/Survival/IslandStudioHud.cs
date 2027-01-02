@@ -336,17 +336,41 @@ namespace ET.Client
             var c = v.Controller;
             if (c.Inside > 0)
             {
-                v.Hud.Fill(318, 150, 202, 36, Tint(Deep, 221));
-                v.Label($"室内   •   {c.Inside} 格 · 遮雨", 318, 149, 202, 36, 17, Cream);
+                float top = p.Climate.Speed > 1 ? 181 : 150;
+                v.Hud.Fill(318, top, 202, 36, Tint(Deep, 221));
+                v.Label($"室内   •   {c.Inside} 格 · 遮雨", 318, top - 1, 202, 36, 17, Cream);
             }
-            if (c.NearDoor >= 0 && !DoorPromptBlocked(v))
+            if (v.Controls.Notice != null || v.Controls.Ecology || v.Zoom <= .25f || v.Controls.Paused) return;
+            bool nearby = p.Site.Fires.TryGetValue(c.NearFire, out var fire);
+            bool offer = !nearby && p.Period() != IslandPhase.Day && IslandSurvival.Gear(p.Worn.Hand).HandRange() == 0 &&
+                !p.Site.Firelit(p.Position);
+            float center = w * .5f;
+            if (c.NearDoor >= 0)
             {
                 string text = p.Site.Blocks[c.NearDoor] == IslandBlock.OpenDoor ? "关门   Q" : "开门   Q";
-                v.Pill(new Rect(w * .5f - 79, h - 129, 158, 46), text, TidalAction.ToggleDoor, c.NearDoor);
+                float shift = nearby ? (p.Survival ? 214 : 91) : offer ? 114 : 0;
+                v.Pill(new Rect(center - 79 - shift, h - 129, 158, 46), text, TidalAction.ToggleDoor, c.NearDoor);
+                center += 84;
+            }
+            if (nearby)
+            {
+                string label = fire.Burning ? "熄灭篝火  L" : fire.Fuel > 0 ? "点燃篝火  L" : "添柴点火  L";
+                float left = center - (p.Survival ? 210 : 86);
+                v.Pill(new Rect(left, h - 129, 172, 46), label, TidalAction.Campfire, c.NearFire);
+                if (p.Survival)
+                {
+                    var rect = new Rect(left + 180, h - 129, 235, 46);
+                    v.Chip(rect, $"添柴  V   •   剩 {Mathf.CeilToInt(fire.Fuel)} 秒", TidalAction.FeedFire, c.NearFire);
+                    v.Props.Fill(rect.x + 2, rect.yMax - 5, (rect.width - 4) * fire.Fuel / IslandCampfire.Capacity, 3, Tint(Gold));
+                }
+            }
+            else if (offer)
+            {
+                bool ready = p.Quantity(IslandSite.FireId) > 0;
+                v.Pill(new Rect(center - 105, h - 129, 210, 46), ready ? "放置篝火   L" : "打开行囊制灯   B",
+                    ready ? TidalAction.Campfire : TidalAction.Pack, -1);
             }
         }
-
-        private static bool DoorPromptBlocked(TidalMapView v) => v.Controls.Notice != null || v.Controls.Ecology || v.Zoom <= .25f;
 
         private static void SurvivalButtons(TidalMapView v, float x, float y)
         {

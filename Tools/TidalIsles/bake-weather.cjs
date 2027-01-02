@@ -131,6 +131,17 @@ function bake() {
     const scale=f.Scale/2
     place('cover-'+f.Id,f.Frame,crop,f.Left+l/scale,f.Top+t/scale,scale)
   }
+  // 保持旧图块顺序，在剩余空位单独烘焙底座与可循环的焰芯。
+  const fire=require('./paint-campfire.cjs')
+  add('fire-pit',0,56,34,g=>fire.pit(g))
+  for(let n=0;n<8;n++)add('fire-flame',n,46,60,g=>{
+    g.translate(0,25)
+    fire.flame(g,n)
+  })
+  add('fire-spark',0,8,12,(g,draw)=>{
+    draw('M0 -5 L2 0 L0 5 L-2 0Z','#ff9824',null)
+    draw('M0 -3 L1 0 L0 3 L-1 0Z','#fffd99',null)
+  })
   fs.writeFileSync(json,JSON.stringify(cfg,null,2)+'\n')
   fs.writeFileSync(png,PNG.sync.write(atlas))
   console.log('天候图集',cfg.Frames.filter(f=>f.Id.startsWith(prefix)).length,'frames')

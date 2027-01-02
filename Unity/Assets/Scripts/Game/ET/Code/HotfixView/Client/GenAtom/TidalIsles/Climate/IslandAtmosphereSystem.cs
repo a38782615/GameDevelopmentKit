@@ -32,7 +32,7 @@ namespace ET.Client
             float scale = v.Scale();
             TidalLayer layer = v.Weather;
             layer.Begin(scale, v.Width * .5f - v.X * scale, v.Height * .5f - v.Y * scale);
-            if (v.Loading || v.Zoom <= .25f || v.InStudio() || v.Controls.Ecology || v.Controller.Building || !stats.Effects)
+            if (v.Loading || v.Lights.Blackout || v.Zoom <= .25f || v.InStudio() || v.Controls.Ecology || v.Controller.Building || !stats.Effects)
             {
                 layer.End();
                 return;

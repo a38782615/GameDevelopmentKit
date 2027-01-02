@@ -182,7 +182,7 @@ namespace ET.Client
             IslandSurvivor p = view.Player;
             float scale = view.Scale();
             layer.Begin(scale, view.Width * .5f - view.X * scale, view.Height * .5f - view.Y * scale);
-            if (!view.Loading && p != null && view.Zoom > .25f && !view.InStudio())
+            if (!view.Loading && !view.Lights.Blackout && p != null && view.Zoom > .25f && !view.InStudio())
             {
                 float x = p.Position.x, y = p.Position.y;
                 float phase = p.Pose switch
