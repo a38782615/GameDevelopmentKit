@@ -42,6 +42,10 @@ public partial class Tables
     /// 群岛采集规则
     /// </summary>
     public DTIslandGather DTIslandGather { private set; get; }
+    /// <summary>
+    /// 海岛四季与降水参数
+    /// </summary>
+    public DTIslandSeason DTIslandSeason { private set; get; }
     private System.Collections.Generic.Dictionary<string, IDataTable> _tables;
     public System.Collections.Generic.IEnumerable<IDataTable> DataTables => _tables.Values;
     public IDataTable GetDataTable(string tableName) => _tables.TryGetValue(tableName, out var v) ? v : null;
@@ -50,8 +54,8 @@ public partial class Tables
     {
         TablesMemory.BeginRecord();
 
-        _tables = new System.Collections.Generic.Dictionary<string, IDataTable>(20);
-        var loadTasks = new System.Collections.Generic.List<Cysharp.Threading.Tasks.UniTask>(20);
+        _tables = new System.Collections.Generic.Dictionary<string, IDataTable>(21);
+        var loadTasks = new System.Collections.Generic.List<Cysharp.Threading.Tasks.UniTask>(21);
 
         DTScene = new DTScene(() => loader("dtscene"));
         loadTasks.Add(DTScene.LoadAsync());
@@ -113,6 +117,9 @@ public partial class Tables
         DTIslandGather = new DTIslandGather(() => loader("dtislandgather"));
         loadTasks.Add(DTIslandGather.LoadAsync());
         _tables.Add("DTIslandGather", DTIslandGather);
+        DTIslandSeason = new DTIslandSeason(() => loader("dtislandseason"));
+        loadTasks.Add(DTIslandSeason.LoadAsync());
+        _tables.Add("DTIslandSeason", DTIslandSeason);
 
         await Cysharp.Threading.Tasks.UniTask.WhenAll(loadTasks);
 
@@ -143,6 +150,7 @@ public partial class Tables
         DTIslandHero.ResolveRef(this);
         DTIslandItem.ResolveRef(this);
         DTIslandGather.ResolveRef(this);
+        DTIslandSeason.ResolveRef(this);
         PostResolveRef();
     }
 

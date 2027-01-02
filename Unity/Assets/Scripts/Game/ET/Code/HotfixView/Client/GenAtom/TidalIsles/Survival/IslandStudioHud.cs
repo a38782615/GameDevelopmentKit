@@ -138,7 +138,7 @@ namespace ET.Client
                 v.Meter(x + 3, y + 304, "heart", "生命", p.Health, hero.Health, 0xb44a38);
                 v.Meter(x + 3, y + 376, "meal", "饱食", p.Hunger, hero.Hunger, 0xb67727);
                 v.Meter(x + 3, y + 448, "spirit", "精神", p.Sanity, hero.Sanity, 0x725486);
-                v.Label($"第 {(int)(p.Age / IslandSurvival.Day) + 1} 天   •   {Period(p.Age)}", x, y + 544, 215, 42, 21, Rust);
+                v.Label($"第 {p.Climate.Day} 天   •   {IslandCalendar.PhaseName(p.Period())}", x, y + 544, 215, 42, 21, Rust);
             }
         }
 
@@ -148,12 +148,6 @@ namespace ET.Client
             v.Label($"{name}    {Mathf.CeilToInt(value)} / {limit}", x + 38, y, 181, 33, 19, Ink, Left);
             v.Props.Fill(x + 5, y + 40, 196, 7, Tint(0xc7a66f));
             v.Props.Fill(x + 5, y + 40, 196 * value / limit, 7, Tint(color));
-        }
-
-        private static string Period(float time)
-        {
-            float clock = time % IslandSurvival.Day;
-            return clock >= IslandSurvival.Night ? "夜晚" : clock >= IslandSurvival.Dusk ? "黄昏" : "白天";
         }
 
         private static void ControlsPanel(this TidalMapView v, float x, float y, bool test)
@@ -332,17 +326,18 @@ namespace ET.Client
             v.Label(Mathf.CeilToInt(p.Health).ToString(), x + 33, 26, 44, 38, 19, Sand);
             v.Label(Mathf.CeilToInt(p.Hunger).ToString(), x + 111, 26, 44, 38, 19, Sand);
             v.Label(Mathf.CeilToInt(p.Sanity).ToString(), x + 188, 26, 44, 38, 19, Sand);
-            v.Label($"{(int)(p.Age / IslandSurvival.Day) + 1}日 {Period(p.Age)}", x + 235, 26, 87, 38, 17, Gold);
+            v.Label($"{p.Climate.Day}日 {IslandCalendar.PhaseName(p.Period())}", x + 235, 26, 87, 38, 17, Gold);
             v.Button(box, TidalAction.Pack);
             v.Pill(new Rect(315, 23, 228, 47), p.Survival ? "控制器 C   •   生存开启" : "控制器 C   •   自由模式", TidalAction.Controller);
+            v.CalendarBadge();
             v.StickHitbox();
             x = w * .5f - 276;
             SurvivalButtons(v, x, h - 70);
             var c = v.Controller;
             if (c.Inside > 0)
             {
-                v.Hud.Fill(318, 79, 202, 36, Tint(Deep, 221));
-                v.Label($"室内   •   {c.Inside} 格", 318, 78, 202, 36, 18, Cream);
+                v.Hud.Fill(318, 150, 202, 36, Tint(Deep, 221));
+                v.Label($"室内   •   {c.Inside} 格 · 遮雨", 318, 149, 202, 36, 17, Cream);
             }
             if (c.NearDoor >= 0 && !DoorPromptBlocked(v))
             {

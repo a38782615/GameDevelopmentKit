@@ -57,8 +57,13 @@ namespace ET.Client
             IslandSurvivor p = view.Player;
             if (view.Controls.Paused || view.Controls.Dialog != TidalAction.None) return;
             int previous = (int)p.Age;
-            string notice = p.Advance(dt);
+            IslandPhase priorPhase = p.Period();
+            int priorSeason = p.Climate.SeasonIndex;
+            string notice = p.Advance(dt * p.Climate.Speed);
             if (notice != null) view.Notify(notice);
+            if (priorSeason != p.Climate.SeasonIndex) view.Notify($"进入{p.Climate.Season.Name}");
+            else if (p.Survival && priorPhase == IslandPhase.Day && p.Period() == IslandPhase.Dusk)
+                view.Notify("日落了，记得在入夜前点灯");
             if (p.Survival && p.Health <= 0)
             {
                 p.Pose = IslandPose.Rest;
@@ -73,8 +78,6 @@ namespace ET.Client
             {
                 if (p.Renew()) view.CameraDirty = view.MotionDirty = true;
                 view.HudDirty = true;
-                if (p.Survival && (int)p.Age % (int)IslandSurvival.Day == (int)IslandSurvival.Dusk)
-                    view.Notify("日落了，记得在入夜前点灯");
             }
 
             float2 input = view.Controller.Move;

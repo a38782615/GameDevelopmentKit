@@ -101,6 +101,7 @@ namespace ET.Client
                 return;
             }
             layer.Image(v.Tile(key, block, side), at.x, at.y);
+            if (block == IslandBlock.Brick) v.SnowOnBlock(layer, at);
         }
 
         internal static int HitStructure(this TidalMapView v, Vector2 world, int item)

@@ -8,6 +8,7 @@ namespace ET.Client
     {
         public DRIslandHero Hero;
         public IslandSite Site;
+        public IslandClimate Climate;
         public bool Survival;
         public float Health;
         public float Hunger;

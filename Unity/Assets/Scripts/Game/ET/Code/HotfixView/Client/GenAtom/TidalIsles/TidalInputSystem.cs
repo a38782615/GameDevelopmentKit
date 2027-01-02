@@ -102,6 +102,11 @@ namespace ET.Client
                 else if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Close);
                 return;
             }
+            if (dialog == TidalAction.Calendar)
+            {
+                v.CalendarPad(pad);
+                return;
+            }
             if (dialog != TidalAction.None) return;
             if (v.Controller.Building)
             {
@@ -118,7 +123,8 @@ namespace ET.Client
                 }
                 return;
             }
-            if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Controller);
+            if (pad.selectButton.wasPressedThisFrame) v.Act(TidalAction.Calendar);
+            else if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Controller);
             else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Construction);
             else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Pack);
             else if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.ToggleDoor, v.Player.NearestDoor());
@@ -133,6 +139,11 @@ namespace ET.Client
                 return;
             }
             if (ui.Dialog == TidalAction.Revive) return;
+            if (keys.kKey.wasPressedThisFrame && (ui.Dialog == TidalAction.None || ui.Dialog == TidalAction.Calendar))
+            {
+                view.Act(ui.Dialog == TidalAction.None ? TidalAction.Calendar : TidalAction.Close);
+                return;
+            }
             if (keys.cKey.wasPressedThisFrame && (ui.Dialog == TidalAction.None || ui.Dialog == TidalAction.Controller))
             {
                 view.Act(ui.Dialog == TidalAction.None ? TidalAction.Controller : TidalAction.Close);
@@ -338,6 +349,15 @@ namespace ET.Client
                     ui.Hidden = false;
                     ui.Dialog = action;
                     ui.Notice = null;
+                    break;
+                case TidalAction.Calendar:
+                case TidalAction.Season:
+                case TidalAction.DayPhase:
+                case TidalAction.Sky:
+                case TidalAction.ClockRate:
+                case TidalAction.NextDay:
+                case TidalAction.WeatherEffects:
+                    view.ClimateAction(action, index);
                     break;
                 case TidalAction.SurvivalSwitch:
                     view.Player.Survival = view.Controller.Survival = !view.Controller.Survival;

@@ -176,35 +176,6 @@ namespace ET.Client
             layer.Part(rig.Palm, grip, x, y, sx, scale);
         }
 
-        internal static void DrawLighting(this TidalMapView view)
-        {
-            TidalLayer layer = view.Lighting;
-            IslandSurvivor p = view.Player;
-            float scale = view.Scale();
-            layer.Begin(scale, view.Width * .5f - view.X * scale, view.Height * .5f - view.Y * scale);
-            if (!view.Loading && p != null && view.Zoom > .25f && !view.InStudio())
-            {
-                float x = p.Position.x, y = p.Position.y;
-                float clock = p.Age % IslandSurvival.Day;
-                if (clock > IslandSurvival.Dusk && !view.Controls.Ecology)
-                {
-                    // 昼夜渐变只覆盖世界层，航图和交互面板保持原色。
-                    float night = Mathf.Min(Mathf.InverseLerp(IslandSurvival.Dusk, IslandSurvival.Night, clock),
-                        Mathf.InverseLerp(IslandSurvival.Day, IslandSurvival.Day - 16, clock));
-                    layer.Fill(view.X - view.HalfWidth, view.Y - view.HalfHeight, view.HalfWidth * 2, view.HalfHeight * 2,
-                        TidalHudGraphics.Tint(0x101e44, (byte)(Mathf.SmoothStep(0, 1, night) * 134)));
-                    if (IslandSurvival.Gear(p.Worn.Hand)?.Light > 0)
-                    {
-                        layer.Color = TidalHudGraphics.Tint(0xffdfac, (byte)(night * 193));
-                        float size = 3.5f + .08f * Mathf.Sin(7 * view.Time);
-                        layer.Image(view.Studio.Art["glow"], x, y - 32, size, size);
-                    }
-                    layer.Color = Color.white;
-                }
-            }
-            layer.End();
-        }
-
         internal static void DrawActor(this TidalMapView view)
         {
             TidalLayer layer = view.Actor;

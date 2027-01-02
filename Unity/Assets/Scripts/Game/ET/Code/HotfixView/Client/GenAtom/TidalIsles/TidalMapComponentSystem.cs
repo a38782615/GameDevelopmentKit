@@ -73,6 +73,7 @@ namespace ET.Client
             {
                 long start = Stopwatch.GetTimestamp();
                 bool redrawActor = view.ActorDirty || view.MotionDirty || view.HudDirty || view.CameraDirty;
+                view.ApplyClimate();
                 if (view.CameraDirty) view.MotionDirty = true;
                 if (view.CameraDirty) view.PrepareWorld();
                 if (view.HudDirty) view.DrawHud();
@@ -81,6 +82,7 @@ namespace ET.Client
                 {
                     if (!view.InStudio() || view.Actor.Quads != 0) view.DrawActor();
                     if (!view.InStudio() || view.Lighting.Quads != 0) view.DrawLighting();
+                    view.DrawWeather();
                     if (view.InStudio() || view.Stage.Quads != 0) view.DrawStage();
                     view.ActorDirty = false;
                 }
@@ -197,6 +199,7 @@ namespace ET.Client
             view.Actor = view.Layer("Survivor", cast);
             view.Foreground = view.Layer("Foreground", view.Atlas);
             view.Lighting = view.Layer("Daylight", cast);
+            view.Weather = view.Layer("Precipitation", view.Atlas);
             view.Blueprint = view.Layer("Building plan", view.Atlas);
             view.Chart = view.Layer("Chart", null);
             view.Hud = view.Layer("Controls", view.Atlas);

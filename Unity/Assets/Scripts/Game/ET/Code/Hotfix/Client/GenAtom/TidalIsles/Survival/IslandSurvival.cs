@@ -6,7 +6,7 @@ namespace ET.Client
 {
     public static class IslandSurvival
     {
-        public const float Day = 360f;
+        public const float Day = IslandClimate.DaySeconds;
         public const float Dusk = Day * .60f;
         public const float Night = Day * .75f;
         public const float WorkDuration = .82f;
@@ -133,19 +133,20 @@ namespace ET.Client
         {
             if (p.Health <= 0 || dt <= 0) return null;
             p.Age += dt;
+            p.Climate.Tick(dt);
             // 自由模式保留昼夜、动作和资源再生，冻结生存消耗与被动装备磨损。
             if (!p.Survival) return null;
             var head = Gear(p.Worn.Head);
             var body = Gear(p.Worn.Body);
             var hand = Gear(p.Worn.Hand);
             bool lit = hand != null && hand.Light > 0;
-            float dayTime = p.Age % Day;
+            IslandPhase period = p.Period();
             float hunger = p.Hero.FoodPerDay * (p.Worn.Body == "pack" ? .75f : 1) / Day;
             if (p.Pose == IslandPose.Run) hunger *= 1.45f;
             p.Hunger = math.max(0, p.Hunger - hunger * dt);
             float calm = (head?.Calm ?? 0) + (body?.Calm ?? 0);
-            if (dayTime >= Night && !lit) calm -= p.Hero.NightLoss / (Day - Night);
-            else if (dayTime >= Dusk && !lit) calm -= .08f;
+            if (period == IslandPhase.Night && !lit) calm -= p.Hero.NightLoss / p.NightSeconds();
+            else if (period == IslandPhase.Dusk && !lit) calm -= .08f;
             p.Sanity = math.clamp(p.Sanity + calm * dt, 0, p.Hero.Sanity);
             float damage = (p.Hunger <= 0 ? 1.8f : 0) + (p.Sanity <= 0 ? .75f : 0);
             p.Health = math.max(0, p.Health - dt * damage);

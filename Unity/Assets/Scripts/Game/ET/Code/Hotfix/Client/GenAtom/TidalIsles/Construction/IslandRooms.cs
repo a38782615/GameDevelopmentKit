@@ -7,6 +7,12 @@ namespace ET.Client
 {
     public static class IslandRooms
     {
+        public static bool UnderRoof(this IslandSite site, float2 point)
+        {
+            int key = Cell(point);
+            return key >= 0 && (site.Areas[key] > 0 || site.Blocks[key] != IslandBlock.Empty);
+        }
+
         public static bool Dry(this IslandSite site, int cell)
         {
             if (cell < 0 || cell >= Count) return false;

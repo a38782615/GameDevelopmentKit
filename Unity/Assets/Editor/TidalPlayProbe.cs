@@ -59,6 +59,14 @@ public static class TidalPlayProbe
                 TidalControls ui=view.Controls;
                 switch(p[0])
                 {
+                    case "climate":
+                        IslandClimate climate = view.Player.Climate;
+                        Report($"day={climate.Day} year={climate.Year} season={climate.Season.Id} seasonDay={climate.SeasonDay} " +
+                            $"phase={climate.Phase} clock={climate.ClockText()} seconds={climate.Seconds:F3} speed={climate.Speed} " +
+                            $"temperature={climate.Temperature:F2} mode={climate.Mode} active={climate.Precipitating} snowing={climate.Snowing} " +
+                            $"intensity={climate.Intensity:F3} moisture={climate.Moisture:F3} cloud={climate.Clouds:F3} snow={climate.Snow:F3} wet={climate.Wetness:F3} " +
+                            $"rain={view.Atmosphere.RainCount} flakes={view.Atmosphere.SnowCount} roofs={view.Atmosphere.RoofCount} showers={climate.Showers} weatherQuads={view.Weather.Quads}");
+                        break;
                     case "actor":
                         IslandSurvivor actor = view.Player;
                         IslandSite site = actor.Site;

@@ -47,7 +47,7 @@ namespace ET.Client
                         flip * (kind == Wreck ? .011f : .038f) * Mathf.Cos(t * 1.8f));
                     return;
             }
-            float wind = Mathf.Sin(time * 1.65f + phase) * .041f + Mathf.Sin(time * 3.5f + phase) * .012f;
+            float wind = IslandAtmosphereSystem.PlantWind(item, time);
             switch (kind)
             {
                 case Palm:
@@ -123,6 +123,7 @@ namespace ET.Client
                     layer.Color = new Color32(255, 255, 255, (byte)(ui.Filter >= 0 ? 112 : 174));
                 }
                 view.DrawItem(layer, item, x, y, (float)item.Size, item.Flip, view.Time);
+                view.SnowOnItem(layer, item, x, y);
             }
             while (cursor < buildings.Count) view.DrawBlock(buildings[cursor++]);
         }

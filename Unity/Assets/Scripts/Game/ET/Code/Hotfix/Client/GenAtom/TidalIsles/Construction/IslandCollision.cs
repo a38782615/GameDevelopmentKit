@@ -54,6 +54,7 @@ namespace ET.Client
 
         public static void EnterWorld(this IslandSurvivor p, TidalWorld world)
         {
+            p.Climate = IslandWeather.Begin(world.Seed);
             int count = world.Items.Count;
             var site = p.Site = new IslandSite { World = world, Centers = new float2[count], Radii = new float2[count] };
             site.Covered = new bool[count];

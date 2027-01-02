@@ -154,7 +154,9 @@ function bake() {
   const jsonPath=path.join(dir,'Atlas.json'), pngPath=path.join(dir,'Illustrations.png')
   const config=JSON.parse(fs.readFileSync(jsonPath,'utf8'))
   const atlas=PNG.sync.read(fs.readFileSync(pngPath))
-  config.Frames=config.Frames.filter(f=>!f.Id.startsWith(prefix))
+  for(const f of config.Frames.filter(f=>f.Id.startsWith('climate-')))
+    for(let row=f.Y;row<f.Y+f.H;row++)atlas.data.fill(0,(row*atlas.width+f.X)*4,(row*atlas.width+f.X+f.W)*4)
+  config.Frames=config.Frames.filter(f=>!f.Id.startsWith(prefix)&&!f.Id.startsWith('climate-'))
   const y=Math.max(...config.Frames.map(f=>f.Y+f.H))+8
   atlas.data.fill(0,(y-2)*atlas.width*4)
   let x=4
@@ -173,6 +175,7 @@ function bake() {
   fs.writeFileSync(jsonPath,JSON.stringify(config,null,2)+'\n')
   fs.writeFileSync(pngPath,PNG.sync.write(atlas))
   console.log('建筑图集',x,y)
+  require('./bake-weather.cjs')()
 }
 if (require.main===module) bake()
 module.exports=bake

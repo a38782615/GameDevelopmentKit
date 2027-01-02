@@ -30,6 +30,10 @@ namespace ET.Client
             {
                 view.ControllerPanel(w, h);
             }
+            else if (ui.Dialog == TidalAction.Calendar)
+            {
+                view.CalendarPanel(w, h);
+            }
             else if (view.InStudio())
             {
                 view.DrawStudio(w, h);
@@ -260,7 +264,7 @@ namespace ET.Client
             else
             {
                 const string guide = "摇杆、WASD 或点击空地移动。Shift 奔跑，点物件可采集。B 行囊，T 演练场，C 控制器和生存开关。\n\n" +
-                    "J 建造，砖墙围出至少 10 格净空形成阴影。点木门或靠近后按 Q 开合。拖动平移，滚轮或双指缩放。\n\n" +
+                    "J 建造，围出至少 10 格净空遮阴挡雨。点门或按 Q 开合。K 查看时序与天候，可预览四季雨雪。\n\n" +
                     "E 生态图，M 全图，H 起始海滩，空格暂停，G 隐藏界面，F 最大化。点击左上角种子可重新生成。";
                 view.Label(guide, x, y + 89, 426, 245, 20, Ink, TextAlignmentOptions.TopLeft);
                 view.Pill(new Rect(w / 2 - 126, y + 348, 252, 48), ui.Saving ? "正在导出" : "导出地图数据 • JSON", TidalAction.Save);
