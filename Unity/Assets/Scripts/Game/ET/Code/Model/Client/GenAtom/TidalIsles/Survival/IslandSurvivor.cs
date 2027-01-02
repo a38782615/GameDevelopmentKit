@@ -7,6 +7,8 @@ namespace ET.Client
     public sealed class IslandSurvivor
     {
         public DRIslandHero Hero;
+        public IslandSite Site;
+        public bool Survival;
         public float Health;
         public float Hunger;
         public float Sanity;

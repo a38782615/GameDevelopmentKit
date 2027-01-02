@@ -42,6 +42,7 @@ namespace ET.Client
             }
             float dt = Mathf.Min(.1f, UnityEngine.Time.unscaledDeltaTime);
             view.ReadInput(dt);
+            view.ReadMovement();
             if (view.PendingSeed >= 0)
             {
                 int seed = view.PendingSeed;
@@ -50,17 +51,19 @@ namespace ET.Client
                 return;
             }
             if (view.InStudio()) view.TickStudio(dt);
-            else view.TickSurvivor(dt);
-            if (!view.Controls.Paused && view.Controls.Dialog == TidalAction.None && view.Zoom > .25f)
+            else if (!view.Controller.Building) view.TickSurvivor(dt);
+            if (!view.Controller.Building && !view.Controls.Paused && view.Controls.Dialog == TidalAction.None && view.Zoom > .25f)
             {
                 view.Time += dt;
                 view.Elapsed += dt;
                 if (view.Elapsed >= 1f / 30)
                 {
                     view.Elapsed %= 1f / 30;
+                    view.Player.UpdateCrabs(view.Time);
                     view.MotionDirty = true;
                 }
             }
+            view.RefreshContext();
             view.Render();
         }
 
@@ -69,13 +72,15 @@ namespace ET.Client
             if (view.CameraDirty || view.MotionDirty || view.HudDirty || view.ActorDirty)
             {
                 long start = Stopwatch.GetTimestamp();
-                bool redrawActor = view.ActorDirty || view.MotionDirty || view.HudDirty;
+                bool redrawActor = view.ActorDirty || view.MotionDirty || view.HudDirty || view.CameraDirty;
+                if (view.CameraDirty) view.MotionDirty = true;
                 if (view.CameraDirty) view.PrepareWorld();
                 if (view.HudDirty) view.DrawHud();
                 if (view.MotionDirty) view.Animate();
                 if (redrawActor)
                 {
                     if (!view.InStudio() || view.Actor.Quads != 0) view.DrawActor();
+                    if (!view.InStudio() || view.Lighting.Quads != 0) view.DrawLighting();
                     if (view.InStudio() || view.Stage.Quads != 0) view.DrawStage();
                     view.ActorDirty = false;
                 }
@@ -190,15 +195,19 @@ namespace ET.Client
             view.Ground = view.Layer("Ground", view.Atlas);
             view.Motion = view.Layer("Sea and wildlife", view.Atlas);
             view.Actor = view.Layer("Survivor", cast);
+            view.Foreground = view.Layer("Foreground", view.Atlas);
+            view.Lighting = view.Layer("Daylight", cast);
+            view.Blueprint = view.Layer("Building plan", view.Atlas);
             view.Chart = view.Layer("Chart", null);
             view.Hud = view.Layer("Controls", view.Atlas);
             view.Props = view.Layer("Inventory", cast);
             view.Stage = view.Layer("Animation preview", cast);
             view.Portrait = view.Layer("Portrait", view.Atlas);
+            view.Joystick = view.Layer("Movement", cast);
             Vector4 pixel = view.Studio.Art["white"].UV;
             float u = (pixel.x + pixel.z) / 2, v = (pixel.y + pixel.w) / 2;
             var white = new TidalSprite { UV = new Vector4(u, v, u, v) };
-            view.Props.White = view.Stage.White = view.Actor.White = white;
+            view.Props.White = view.Stage.White = view.Actor.White = view.Lighting.White = view.Joystick.White = white;
         }
 
         private static void Upload(this TidalMapView view, TidalWorld world)

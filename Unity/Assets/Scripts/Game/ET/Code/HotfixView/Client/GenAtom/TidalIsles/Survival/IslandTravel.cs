@@ -1,18 +1,24 @@
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace ET.Client
 {
     public static class IslandTravel
     {
-        private const float Reach = 42;
         private const float WalkSpeed = 132;
         private const float RunSpeed = 215;
 
         internal static void ResetSurvivor(this TidalMapView view, DRIslandHero hero)
         {
-            view.Player = IslandSurvival.Begin(hero, (float2)view.World.Home);
+            IslandController controller = view.Controller;
+            controller.Building = controller.Drawing = controller.Holding = false;
+            controller.Stick = Vector2.zero;
+            controller.Move = default;
+            controller.Preview = controller.NearDoor = controller.OverDoor = -1;
+            controller.Inside = 0;
+            controller.Rotation = 0;
+            view.Player = IslandSurvival.Begin(hero, (float2)view.World.Home, controller.Survival);
+            view.Player.EnterWorld(view.World);
             view.Controls.Paused = view.Controls.Hidden = view.Controls.Ecology = false;
             view.Controls.Dialog = TidalAction.None;
             view.Controls.Notice = null;
@@ -26,12 +32,7 @@ namespace ET.Client
         {
             IslandSurvivor p = view.Player;
             if (view.Controls.Paused || p.Health <= 0) return;
-            p.WorkTime = 0;
-            p.ActionTime = 0;
-            p.Target = index;
-            float2 limit = new float2(TidalWorld.Width * .5f - 8, TidalWorld.Height * .5f - 8);
-            p.Destination = math.clamp(new float2(target.x, target.y), -limit, limit);
-            p.Moving = true;
+            if (!p.Navigate(new float2(target.x, target.y), index)) view.Notify("这里走不到，请绕开障碍或打开木门");
             view.Controls.Chosen = -1;
             view.HudDirty = view.MotionDirty = true;
         }
@@ -58,7 +59,7 @@ namespace ET.Client
             int previous = (int)p.Age;
             string notice = p.Advance(dt);
             if (notice != null) view.Notify(notice);
-            if (p.Health <= 0)
+            if (p.Survival && p.Health <= 0)
             {
                 p.Pose = IslandPose.Rest;
                 p.Moving = false;
@@ -72,24 +73,13 @@ namespace ET.Client
             {
                 if (p.Renew()) view.CameraDirty = view.MotionDirty = true;
                 view.HudDirty = true;
-                if ((int)p.Age % (int)IslandSurvival.Day == (int)IslandSurvival.Dusk)
+                if (p.Survival && (int)p.Age % (int)IslandSurvival.Day == (int)IslandSurvival.Dusk)
                     view.Notify("日落了，记得在入夜前点灯");
             }
 
-            Keyboard kb = Keyboard.current;
-            float2 input = default;
-            if (kb != null && !kb.ctrlKey.isPressed && !kb.altKey.isPressed)
-            {
-                input.x = (kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0);
-                input.y = (kb.sKey.isPressed ? 1 : 0) - (kb.wKey.isPressed ? 1 : 0);
-            }
-            bool manual = math.lengthsq(input) > 0;
-            if (manual)
-            {
-                p.Moving = false;
-                p.Target = -1;
-                p.WorkTime = p.ActionTime = 0;
-            }
+            float2 input = view.Controller.Move;
+            bool manual = math.lengthsq(input) > .0001f;
+            if (manual && (p.Moving || p.Target >= 0 || p.ActionTime > 0)) p.Stop();
             if (p.ActionTime > 0)
             {
                 p.ActionTime = math.max(0, p.ActionTime - dt);
@@ -102,7 +92,9 @@ namespace ET.Client
                 {
                     int index = p.Target;
                     p.Target = -1;
-                    view.Notify(p.Harvest(index, IslandSurvival.Rule(view.World.Items[index].Kind)));
+                    if (p.CanGatherAt(p.Position, index))
+                        view.Notify(p.Harvest(index, IslandSurvival.Rule(view.World.Items[index].Kind)));
+                    else view.Notify("目标已离开采集范围");
                     view.CameraDirty = view.MotionDirty = view.ActorDirty = true;
                     if (p.ActionTime <= 0) p.Pose = IslandPose.Idle;
                 }
@@ -114,51 +106,84 @@ namespace ET.Client
                 return;
             }
 
-            float2 delta = manual ? input : p.Destination - p.Position;
+            IslandRoute route = p.Site.Route;
+            if (!manual)
+            {
+                if (!p.RouteIsClear())
+                {
+                    view.Replan();
+                    return;
+                }
+                while (route.Cursor < route.Points.Count && math.distancesq(route.Points[route.Cursor], p.Position) < .01f) route.Cursor++;
+                if (route.Cursor == route.Points.Count)
+                {
+                    view.Arrive();
+                    return;
+                }
+            }
+            float2 delta = manual ? input : route.Points[route.Cursor] - p.Position;
             float distance = math.length(delta);
             if (math.abs(delta.x) > .01f) p.Facing = delta.x < 0 ? -1 : 1;
-            float stop = p.Target >= 0 ? Reach : 0;
-            if (!manual && distance <= stop + .25f)
+            bool run = manual ? view.Controller.Run : math.distancesq(p.Position, p.Destination) > 145 * 145;
+            bool sailing = view.OnWater();
+            float pace = (run ? RunSpeed : WalkSpeed) * dt * (sailing ? .78f : 1);
+            float step = manual ? pace * math.min(1, distance) : math.min(pace, distance);
+            float2 expected = math.normalizesafe(delta) * step;
+            if (!manual && !p.Clear(p.Position, p.Position + expected))
             {
-                p.Moving = false;
-                p.Pose = IslandPose.Idle;
-                if (p.Target >= 0)
-                {
-                    var rule = IslandSurvival.Rule(view.World.Items[p.Target].Kind);
-                    string reason = p.Requirement(p.Target, rule);
-                    if (reason != null)
-                    {
-                        p.Target = -1;
-                        view.Notify(reason);
-                        return;
-                    }
-                    p.Pose = string.IsNullOrEmpty(rule.Tool) ? IslandPose.Gather : IslandPose.Swing;
-                    p.ActionItem = null;
-                    if (p.Pose == IslandPose.Gather)
-                    {
-                        foreach (string key in rule.Loot.Keys)
-                        {
-                            p.ActionItem = key;
-                            break;
-                        }
-                    }
-                    p.WorkTime = IslandSurvival.WorkDuration;
-                }
+                view.Replan();
                 return;
             }
-            bool run = manual ? kb.shiftKey.isPressed : distance > 145;
-            bool sailing = view.OnWater();
-            float step = (run ? RunSpeed : WalkSpeed) * dt * (sailing ? .78f : 1);
-            if (!manual) step = math.min(step, distance - stop);
-            float2 bound = new float2(TidalWorld.Width * .5f - 8, TidalWorld.Height * .5f - 8);
-            p.Position = math.clamp(p.Position + math.normalizesafe(delta) * step, -bound, bound);
-            p.Stride += step / (run ? 116 : 96);
-            p.Pose = sailing ? IslandPose.Idle : run ? IslandPose.Run : IslandPose.Walk;
+            float2 position = manual ? p.Slide(p.AlignDoor(view.Controller.NearDoor, expected)) : p.Position + expected;
+            float moved = math.distance(position, p.Position);
+            p.Position = position;
+            p.Stride += moved / (run ? 116 : 96);
+            p.Pose = sailing || moved < .001f ? IslandPose.Idle : run ? IslandPose.Run : IslandPose.Walk;
             if (view.Zoom <= .25f) return;
             // 离开视口中心区域再移动相机，避免一步一重建地形。
             if (math.abs(p.Position.x - view.X) > view.HalfWidth * .77f ||
                 math.abs(p.Position.y - view.Y) > view.HalfHeight * .69f)
                 view.Go(p.Position.x, p.Position.y, view.Zoom);
+        }
+
+        private static void Replan(this TidalMapView view)
+        {
+            IslandSurvivor p = view.Player;
+            if (!p.Navigate(p.Destination, p.Target, true)) view.Notify("路线被挡住了，请换个位置");
+        }
+
+        private static void Arrive(this TidalMapView view)
+        {
+            IslandSurvivor p = view.Player;
+            p.Moving = false;
+            p.Pose = IslandPose.Idle;
+            if (p.Target < 0) return;
+            int index = p.Target;
+            if (!p.CanGatherAt(p.Position, index))
+            {
+                view.Replan();
+                return;
+            }
+            var rule = IslandSurvival.Rule(view.World.Items[index].Kind);
+            string reason = p.Requirement(index, rule);
+            if (reason != null)
+            {
+                p.Target = -1;
+                view.Notify(reason);
+                return;
+            }
+            p.Facing = p.Site.Centers[index].x < p.Position.x ? -1 : 1;
+            p.Pose = string.IsNullOrEmpty(rule.Tool) ? IslandPose.Gather : IslandPose.Swing;
+            p.ActionItem = null;
+            if (p.Pose == IslandPose.Gather)
+            {
+                foreach (string key in rule.Loot.Keys)
+                {
+                    p.ActionItem = key;
+                    break;
+                }
+            }
+            p.WorkTime = IslandSurvival.WorkDuration;
         }
 
         internal static bool OnWater(this TidalMapView view) =>

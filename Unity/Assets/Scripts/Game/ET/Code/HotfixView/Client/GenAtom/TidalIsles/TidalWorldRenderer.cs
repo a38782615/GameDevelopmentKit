@@ -21,9 +21,12 @@ namespace ET.Client
             view.Terrain.End();
             view.Cull();
             view.Ground.Begin(scale, left, top);
+            view.CullBuildings();
             if (view.Zoom > .25f)
             {
                 view.DrawDetails();
+                view.DrawRooms();
+                view.Ground.Color = Color.white;
                 foreach (int index in view.Visible)
                 {
                     TidalItem item = view.World.Items[index];
@@ -33,6 +36,7 @@ namespace ET.Client
             else
             {
                 view.DrawDistant();
+                view.DrawShelterMarkers();
             }
             view.Ground.End();
             view.CameraDirty = false;
@@ -42,13 +46,19 @@ namespace ET.Client
         internal static void Animate(this TidalMapView view)
         {
             float scale = view.Scale();
-            view.Motion.Begin(scale, view.Width * .5f - view.X * scale, view.Height * .5f - view.Y * scale);
+            float left = view.Width * .5f - view.X * scale, top = view.Height * .5f - view.Y * scale;
+            view.Motion.Begin(scale, left, top);
+            view.Foreground.Begin(scale, left, top);
+            view.Blueprint.Begin(scale, left, top);
             if (view.Zoom > .25f)
             {
                 view.DrawSea();
                 view.DrawVisible();
+                if (view.Controller.Building) view.DrawPlan();
             }
             view.Motion.End();
+            view.Foreground.End();
+            view.Blueprint.End();
             view.DrawPortrait();
             view.MotionDirty = false;
             view.DrawCount++;
@@ -67,7 +77,7 @@ namespace ET.Client
                 TidalItem item = world.Items[i];
                 if (item.Y < view.Y - view.HalfHeight - 100) continue;
                 if (item.Y > view.Y + view.HalfHeight + 290) break;
-                if (Math.Abs(item.X - view.X) < view.HalfWidth + 220 && !view.Player.Harvested.ContainsKey(i)) view.Visible.Add(i);
+                if (Math.Abs(item.X - view.X) < view.HalfWidth + 220 && !view.Player.Absent(i)) view.Visible.Add(i);
             }
             for (int i = 0; i < world.Breakers.Count; i++)
             {

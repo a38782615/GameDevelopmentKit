@@ -25,7 +25,7 @@ namespace ET.Client
         private static string Category(this DRIslandItem item) => item.Kind switch
         {
             "Head" => "头戴", "Body" => "身体", "Hand" => "手持",
-            "Food" => "食物", "Remedy" => "药品", _ => "材料"
+            "Food" => "食物", "Remedy" => "药品", "Building" => "建材", _ => "材料"
         };
 
         private static void Box(this TidalLayer layer, Rect r, int color, int border, float width = 1)
@@ -51,7 +51,7 @@ namespace ET.Client
             v.Button(r, enabled ? action : TidalAction.Block, index);
         }
 
-        private static void Picture(this TidalMapView v, string key, Rect box, float ratio = .8f)
+        internal static void Picture(this TidalMapView v, string key, Rect box, float ratio = .8f)
         {
             TidalSprite f = v.Studio.Art[key];
             float scale = Mathf.Min(box.width * ratio / f.Width, box.height * ratio / f.Height);
@@ -73,7 +73,7 @@ namespace ET.Client
             l.Border(new Rect(x + 6, y + 6, Width - 12, Height - 12), 1, Tint(0x547562));
             v.Picture("spark", new Rect(x + 20, y + 17, 43, 43));
             v.Label(test ? "海岛演练场" : "随身行囊", x + 69, y + 10, 220, 54, 32, Sand, Left);
-            string tip = s.ConfirmStart ? "重新出发会清空本局物资和采集进度" :
+            string tip = s.ConfirmStart ? "重新出发会清空本局物资、建筑和采集进度" :
                 test ? "试装与动作预览   •   不消耗物资" : "装备、进食与制作   •   时间暂停";
             v.Label(tip, x + 274, y + 15, 485, 46, 19, s.ConfirmStart ? Gold : Sky, Left);
             if (!s.ConfirmStart) v.Chip(new Rect(x + 877, y + 18, 136, 39), test ? "打开行囊" : "动画测试", test ? TidalAction.Pack : TidalAction.Studio);
@@ -223,7 +223,7 @@ namespace ET.Client
             for (int i = 0; i < items.Count; i++)
             {
                 DRIslandItem item = items[i];
-                var r = new Rect(x + i % 7 * 49, y + 48 + i / 7 * 54, 45, 50);
+                var r = new Rect(x + i % 8 * 43, y + 48 + i / 8 * 54, 40, 50);
                 bool selected = item == s.Selected;
                 bool equipped = !animal && gear.Wearing(item.Id);
                 bool hover = v.Controls.HoverButton == v.Controls.Buttons.Count;
@@ -243,6 +243,7 @@ namespace ET.Client
             v.Picture(it.Id, new Rect(x + 1, y + 278, 73, 77));
             v.Label(it.Name + "  •  " + it.Category(), x + 80, y + 271, 253, 38, 22, Ink, Left);
             string summary = it.Life > 0 ? $"耐久 {s.Hero.Capacity(it)}" : it.Kind == "Material" ? "制作原料" :
+                it.Kind == "Building" ? "返回地图后按 J 建造" :
                 $"生命 {it.Health:+#;-#;0}   饱食 {it.Hunger:+#;-#;0}   精神 {it.Sanity:+#;-#;0}";
             if (!test && v.Player.Durability.TryGetValue(it.Id, out float value))
                 summary = $"耐久 {Mathf.CeilToInt(value)} / {s.Hero.Capacity(it)}";
@@ -273,7 +274,7 @@ namespace ET.Client
             }
             v.Label(recipe, x + 4, y + 415, 332, 63, 17, Ocean, Left);
             bool use = v.Player.Quantity(it.Id) > 0 && it.Kind != "Material";
-            v.Chip(new Rect(x + 2, y + 492, 158, 47), it.Life > 0 ? gear.Wearing(it.Id) ? "卸下" : "装备" : it.Kind == "Food" ? "食用" : "使用",
+            v.Chip(new Rect(x + 2, y + 492, 158, 47), it.Life > 0 ? gear.Wearing(it.Id) ? "卸下" : "装备" : it.Kind == "Building" ? "去建造" : it.Kind == "Food" ? "食用" : "使用",
                 TidalAction.Use, 0, use, use);
             v.Chip(new Rect(x + 173, y + 492, 163, 47), "制作一件", TidalAction.Make, 0, false, v.Player.CanCraft(it));
             v.Label(s.Message ?? "材料数量显示为持有量 / 需要量", x, y + 550, 337, 41, 18, Rust);
@@ -333,15 +334,31 @@ namespace ET.Client
             v.Label(Mathf.CeilToInt(p.Sanity).ToString(), x + 188, 26, 44, 38, 19, Sand);
             v.Label($"{(int)(p.Age / IslandSurvival.Day) + 1}日 {Period(p.Age)}", x + 235, 26, 87, 38, 17, Gold);
             v.Button(box, TidalAction.Pack);
-            x = w * .5f - 203;
+            v.Pill(new Rect(315, 23, 228, 47), p.Survival ? "控制器 C   •   生存开启" : "控制器 C   •   自由模式", TidalAction.Controller);
+            v.StickHitbox();
+            x = w * .5f - 276;
             SurvivalButtons(v, x, h - 70);
+            var c = v.Controller;
+            if (c.Inside > 0)
+            {
+                v.Hud.Fill(318, 79, 202, 36, Tint(Deep, 221));
+                v.Label($"室内   •   {c.Inside} 格", 318, 78, 202, 36, 18, Cream);
+            }
+            if (c.NearDoor >= 0 && !DoorPromptBlocked(v))
+            {
+                string text = p.Site.Blocks[c.NearDoor] == IslandBlock.OpenDoor ? "关门   Q" : "开门   Q";
+                v.Pill(new Rect(w * .5f - 79, h - 129, 158, 46), text, TidalAction.ToggleDoor, c.NearDoor);
+            }
         }
+
+        private static bool DoorPromptBlocked(TidalMapView v) => v.Controls.Notice != null || v.Controls.Ecology || v.Zoom <= .25f;
 
         private static void SurvivalButtons(TidalMapView v, float x, float y)
         {
             v.Pill(new Rect(x, y, 134, 47), "行囊  B", TidalAction.Pack);
             v.Pill(new Rect(x + 143, y, 145, 47), "演练场  T", TidalAction.Studio);
-            v.Pill(new Rect(x + 297, y, 116, 47), "找角色", TidalAction.Locate);
+            v.Pill(new Rect(x + 297, y, 129, 47), "建造  J", TidalAction.Construction);
+            v.Pill(new Rect(x + 435, y, 116, 47), "找角色", TidalAction.Locate);
         }
     }
 }

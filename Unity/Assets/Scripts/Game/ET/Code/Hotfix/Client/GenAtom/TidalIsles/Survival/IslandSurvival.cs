@@ -11,11 +11,11 @@ namespace ET.Client
         public const float Night = Day * .75f;
         public const float WorkDuration = .82f;
 
-        public static IslandSurvivor Begin(DRIslandHero hero, float2 position)
+        public static IslandSurvivor Begin(DRIslandHero hero, float2 position, bool survival = false)
         {
             var p = new IslandSurvivor
             {
-                Hero = hero, Health = hero.Health, Hunger = hero.Hunger, Sanity = hero.Sanity, Position = position
+                Hero = hero, Health = hero.Health, Hunger = hero.Hunger, Sanity = hero.Sanity, Position = position, Survival = survival
             };
             foreach (var pair in hero.Start)
             {
@@ -45,14 +45,14 @@ namespace ET.Client
             }
         }
 
-        private static void Add(this IslandSurvivor p, DRIslandItem item, int qty)
+        internal static void Add(this IslandSurvivor p, DRIslandItem item, int qty)
         {
             int count = p.Quantity(item.Id);
             if (count == 0 && item.Life > 0) p.Durability[item.Id] = p.Hero.Capacity(item);
             p.Counts[item.Id] = count + qty;
         }
 
-        private static void Take(this IslandSurvivor p, string id, int count)
+        internal static void Take(this IslandSurvivor p, string id, int count)
         {
             int left = p.Quantity(id) - count;
             if (left > 0) p.Counts[id] = left;
@@ -115,9 +115,9 @@ namespace ET.Client
             if (item.Kind != "Food" && item.Kind != "Remedy") return "可用作制作材料";
             p.Take(item.Id, 1);
             int heal = item.Health + (item.Kind == "Food" ? p.Hero.MealHeal : 0);
-            p.Health = math.clamp(p.Health + heal, 0, p.Hero.Health);
-            p.Hunger = math.clamp(p.Hunger + item.Hunger, 0, p.Hero.Hunger);
-            p.Sanity = math.clamp(p.Sanity + item.Sanity, 0, p.Hero.Sanity);
+            p.Health = math.clamp(p.Health + (p.Survival ? heal : math.max(0, heal)), 0, p.Hero.Health);
+            p.Hunger = math.clamp(p.Hunger + (p.Survival ? item.Hunger : math.max(0, item.Hunger)), 0, p.Hero.Hunger);
+            p.Sanity = math.clamp(p.Sanity + (p.Survival ? item.Sanity : math.max(0, item.Sanity)), 0, p.Hero.Sanity);
             p.WorkTime = 0;
             p.Target = -1;
             p.Moving = false;
@@ -133,6 +133,8 @@ namespace ET.Client
         {
             if (p.Health <= 0 || dt <= 0) return null;
             p.Age += dt;
+            // 自由模式保留昼夜、动作和资源再生，冻结生存消耗与被动装备磨损。
+            if (!p.Survival) return null;
             var head = Gear(p.Worn.Head);
             var body = Gear(p.Worn.Body);
             var hand = Gear(p.Worn.Hand);
@@ -159,9 +161,15 @@ namespace ET.Client
             p.Renewed.Clear();
             foreach (var record in p.Harvested)
             {
-                if (p.Age >= record.Value) p.Renewed.Add(record.Key);
+                if (p.Age >= record.Value && (p.Site == null || p.CanReturn(record.Key))) p.Renewed.Add(record.Key);
             }
             foreach (int id in p.Renewed) p.Harvested.Remove(id);
+            if (p.Site != null)
+            {
+                int restored = p.RestoreGround();
+                if (restored != 0 || p.Renewed.Count != 0) p.Site.Revision++;
+                return restored != 0 || p.Renewed.Count != 0;
+            }
             return p.Renewed.Count > 0;
         }
 
@@ -171,6 +179,7 @@ namespace ET.Client
         {
             if (p.Health <= 0) return "需要重新出发";
             if (p.Harvested.ContainsKey(index)) return "这里已经采集过了";
+            if (p.Site != null && p.Site.Covered[index]) return "这里已有建筑";
             if (rule == null) return "无法采集";
             if (!string.IsNullOrEmpty(rule.Tool) && rule.Tool != p.Worn.Hand)
                 return $"需装备{Gear(rule.Tool).Name}";
@@ -182,6 +191,7 @@ namespace ET.Client
             string error = p.Requirement(index, rule);
             if (error != null) return error;
             p.Harvested.Add(index, rule.Renew > 0 ? p.Age + rule.Renew : float.PositiveInfinity);
+            if (p.Site != null) p.Site.Revision++;
             string reward = "获得";
             foreach (var pair in rule.Loot)
             {
@@ -191,7 +201,7 @@ namespace ET.Client
                 reward += $" {item.Name} ×{qty}";
             }
             if (!string.IsNullOrEmpty(rule.Tool) && p.Wear(Gear(rule.Tool), 1)) reward += " • 工具损坏";
-            if (rule.Damage > 0)
+            if (p.Survival && rule.Damage > 0)
             {
                 var head = Gear(p.Worn.Head);
                 var body = Gear(p.Worn.Body);

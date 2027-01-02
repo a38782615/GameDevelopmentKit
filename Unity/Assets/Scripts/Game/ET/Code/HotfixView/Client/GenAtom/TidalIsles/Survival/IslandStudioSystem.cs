@@ -5,9 +5,6 @@ namespace ET.Client
 {
     public static class IslandStudioSystem
     {
-        internal static bool InStudio(this TidalMapView view) =>
-            view.Controls.Dialog == TidalAction.Studio || view.Controls.Dialog == TidalAction.Pack;
-
         internal static float Rate(this IslandStudio s) => s.SpeedIndex switch
         {
             0 => .5f, 1 => 1, 2 => 1.5f, _ => 2
@@ -147,6 +144,11 @@ namespace ET.Client
                     }
                     else
                     {
+                        if (s.Selected.Kind == "Building")
+                        {
+                            view.StartBuilding(s.Selected.Id == IslandSite.DoorId ? IslandTool.Door : IslandTool.Wall);
+                            return;
+                        }
                         bool animate = p.Health > 0 && p.Quantity(s.Selected.Id) > 0 && (s.Selected.Kind is "Food" or "Remedy");
                         if (animate) s.Play(s.Selected.UsePose());
                         s.Message = p.Use(s.Selected);

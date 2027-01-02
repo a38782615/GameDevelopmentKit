@@ -22,6 +22,14 @@ namespace ET.Client
                 view.Icon("compass", w / 2, h / 2 - 36, .62f, Cream);
                 view.Label(view.Failure ?? "正在绘制航图", w * .5f - 260, h * .5f + 48, 520, 52, 30, Cream);
             }
+            else if (view.Controller.Building)
+            {
+                view.DrawConstruction(w, h);
+            }
+            else if (ui.Dialog == TidalAction.Controller)
+            {
+                view.ControllerPanel(w, h);
+            }
             else if (view.InStudio())
             {
                 view.DrawStudio(w, h);
@@ -49,12 +57,14 @@ namespace ET.Client
             }
             if (!string.IsNullOrEmpty(ui.Notice))
             {
-                view.Hud.Fill(w * .5f - 235, h - 126, 470, 44, Tint(Deep, 235));
-                view.Label(ui.Notice, w * .5f - 230, h - 126, 460, 44, 18, Cream);
+                float noticeY = h - (view.Controller.Building ? 191 : 126);
+                view.Hud.Fill(w * .5f - 235, noticeY, 470, 44, Tint(Deep, 235));
+                view.Label(ui.Notice, w * .5f - 230, noticeY, 460, 44, 18, Cream);
             }
             view.Props.End();
             view.Chart.End();
             view.Hud.End();
+            view.DrawStick();
             for (int i = ui.LabelCount; i < ui.Labels.Count; i++)
             {
                 if (ui.Labels[i].gameObject.activeSelf) ui.Labels[i].gameObject.SetActive(false);
@@ -240,7 +250,7 @@ namespace ET.Client
             view.Label(seed ? "绘制新航图" : "航图指南", x, y + 26, 420, 45, 31);
             if (seed)
             {
-                view.Label("输入 1 至 9 位数字。生成后本局进度将重置。", x, y + 76, 424, 31, 19, Brown);
+                view.Label("输入 1 至 9 位数字。生成后会重置建筑、背包和进度。", x, y + 76, 424, 31, 17, Brown);
                 view.Hud.Fill(x + 49, y + 122, 259, 53, Tint(ui.ReplaceSeed ? 0xf2c884 : 0xfff6d9));
                 view.Hud.Border(new Rect(x + 49, y + 122, 259, 53), 2, Tint(Brown));
                 view.Label(ui.SeedText, x + 52, y + 122, 253, 53, 28);
@@ -249,9 +259,9 @@ namespace ET.Client
             }
             else
             {
-                const string guide = "点击空地移动，点击物件再采集。WASD 行走，Shift 奔跑，B 打开行囊，T 进入演练场。\n\n" +
-                    "日落前准备火把和食物。拖动平移，滚轮或双指缩放。E 打开生态图，点物种定位。\n\n" +
-                    "按 M 切换全图，H 返回起始海滩。空格暂停，G 隐藏界面，F 最大化游戏视图。点击左上角种子可重新生成。";
+                const string guide = "摇杆、WASD 或点击空地移动。Shift 奔跑，点物件可采集。B 行囊，T 演练场，C 控制器和生存开关。\n\n" +
+                    "J 建造，砖墙围出至少 10 格净空形成阴影。点木门或靠近后按 Q 开合。拖动平移，滚轮或双指缩放。\n\n" +
+                    "E 生态图，M 全图，H 起始海滩，空格暂停，G 隐藏界面，F 最大化。点击左上角种子可重新生成。";
                 view.Label(guide, x, y + 89, 426, 245, 20, Ink, TextAlignmentOptions.TopLeft);
                 view.Pill(new Rect(w / 2 - 126, y + 348, 252, 48), ui.Saving ? "正在导出" : "导出地图数据 • JSON", TidalAction.Save);
             }

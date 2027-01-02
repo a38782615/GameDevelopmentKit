@@ -18,6 +18,7 @@ public static class TidalPlayProbe
     const string Commands = ".aibridge/tmp/TidalCommand.txt";
     static Mouse mouse;
     static Keyboard keyboard;
+    static Gamepad pad;
     static Vector2 last;
 
     static TidalMapView Get()
@@ -58,6 +59,52 @@ public static class TidalPlayProbe
                 TidalControls ui=view.Controls;
                 switch(p[0])
                 {
+                    case "actor":
+                        IslandSurvivor actor = view.Player;
+                        IslandSite site = actor.Site;
+                        IslandController controls = view.Controller;
+                        int gate = site.Pieces.Find(k => site.Blocks[k].Door());
+                        string entry = gate > 0 ? $"{site.Blocks[gate]}@{IslandCollision.Center(gate)}" : "none";
+                        Report($"pos={actor.Position} age={actor.Age:F2} hp={actor.Health:F1} hunger={actor.Hunger:F1} sanity={actor.Sanity:F1} " +
+                            $"survival={actor.Survival} pose={actor.Pose} moving={actor.Moving} clear={actor.Clear(actor.Position, actor.Position)} " +
+                            $"building={controls.Building} preview={controls.Preview} invalid={controls.Plan.Invalid.Count} reason={controls.Plan.Error} " +
+                            $"rooms={site.Rooms} floor={site.Floor.Count} small={site.SmallRoom} pieces={site.Pieces.Count} in={controls.Inside} " +
+                            $"gate={entry} near={controls.NearDoor} bricks={actor.Quantity(IslandSite.BrickId)} doors={actor.Quantity(IslandSite.DoorId)} " +
+                            $"bg={view.Motion.Quads} actor={view.Actor.Quads} fg={view.Foreground.Quads} stick={view.Joystick.Quads} " +
+                            $"notice={ui.Notice} next={site.Route.Cursor}/{site.Route.Points.Count} nodes={site.Route.Nodes.Count}");
+                        break;
+                    case "tap":
+                    case "stroke":
+                        float z = view.Zoom * view.ArtScale;
+                        Vector2 MapPoint(int a) => new Vector2(view.Width/2f + (int.Parse(p[a])-view.X)*z,
+                            view.Height/2f + (int.Parse(p[a+1])-view.Y)*z);
+                        Vector2 one = MapPoint(1);
+                        Vector2 two = p[0]=="stroke" ? MapPoint(3) : one;
+                        await Pointer(one,false);
+                        await Pointer(one,true);
+                        if(one!=two)
+                            for(int n=1;n<=6;n++) await Pointer(Vector2.Lerp(one,two,n/6f), true);
+                        await Pointer(two,false);
+                        break;
+                    case "stick":
+                        Vector2 stick = ui.Buttons.Last(b=>b.Action==TidalAction.Stick).Rect.center*view.UiScale;
+                        Vector2 to = stick + new Vector2(int.Parse(p[1]),int.Parse(p[2]))*view.UiScale;
+                        await Pointer(stick,false);
+                        await Pointer(stick,true);
+                        await Pointer(to,true);
+                        await UniTask.DelayFrame(int.Parse(p[3]));
+                        await Pointer(to,false);
+                        break;
+                    case "pad":
+                        if(pad==null || !pad.added) pad=InputSystem.AddDevice<Gamepad>();
+                        pad.MakeCurrent();
+                        var axes = new GamepadState { leftStick = new Vector2(int.Parse(p[1]),int.Parse(p[2])) };
+                        if (p.Length>4) axes=axes.WithButton((GamepadButton)Enum.Parse(typeof(GamepadButton),p[4]));
+                        InputSystem.QueueStateEvent(pad,axes);
+                        await UniTask.DelayFrame(int.Parse(p[3]));
+                        InputSystem.QueueStateEvent(pad,new GamepadState());
+                        await UniTask.DelayFrame(2);
+                        break;
                     case "state":
                         Report($"seed={view.World?.Seed} count={view.World?.Items.Count} loading={view.Loading} t={view.Time:F3} camera={view.X:F2},{view.Y:F2} zoom={view.Zoom:F3} paused={ui.Paused} hidden={ui.Hidden} eco={ui.Ecology} zone={ui.Zone} filter={ui.Filter} match={ui.Matches.Count} n={ui.Occurrence} selected={ui.Chosen} hovered={ui.Hovered} dialog={ui.Dialog} seedText={ui.SeedText} visible={view.Visible.Count} ground={view.Ground.Quads} motion={view.Motion.Quads} draw={view.DrawCount} rebuilds={view.RebuildCount} time={view.LastDrawMs:F3}ms pages={view.Layers.Sum(l=>l.Pages)} size={Screen.width}x{Screen.height} labels={ui.LabelCount} drawCalls={UnityStats.drawCalls}");
                         break;
@@ -65,7 +112,7 @@ public static class TidalPlayProbe
                         if(keyboard==null||!keyboard.added)keyboard=InputSystem.AddDevice<Keyboard>();
                         keyboard.MakeCurrent();
                         InputSystem.QueueStateEvent(keyboard,new KeyboardState((Key)Enum.Parse(typeof(Key),p[1])));
-                        await UniTask.DelayFrame(2);
+                        await UniTask.DelayFrame(p.Length>2 ? int.Parse(p[2]) : 2);
                         InputSystem.QueueStateEvent(keyboard,new KeyboardState());
                         await UniTask.DelayFrame(2);
                         break;
@@ -120,7 +167,8 @@ public static class TidalPlayProbe
                     case "release":
                         if(mouse!=null && mouse.added)InputSystem.RemoveDevice(mouse);
                         if(keyboard!=null && keyboard.added)InputSystem.RemoveDevice(keyboard);
-                        mouse=null; keyboard=null; break;
+                        if(pad!=null && pad.added)InputSystem.RemoveDevice(pad);
+                        mouse=null; keyboard=null; pad=null; break;
                 }
             }
             Report("DONE");

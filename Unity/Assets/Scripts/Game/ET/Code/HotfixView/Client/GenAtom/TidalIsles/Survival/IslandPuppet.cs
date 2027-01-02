@@ -5,6 +5,9 @@ namespace ET.Client
 {
     public static class IslandPuppet
     {
+        internal static bool InStudio(this TidalMapView view) =>
+            view.Controls.Dialog == TidalAction.Studio || view.Controls.Dialog == TidalAction.Pack;
+
         internal static void Bind(this IslandStudio studio, Texture atlas, string json)
         {
             IslandCastSheet sheet = JsonUtility.FromJson<IslandCastSheet>(json);
@@ -173,13 +176,13 @@ namespace ET.Client
             layer.Part(rig.Palm, grip, x, y, sx, scale);
         }
 
-        internal static void DrawActor(this TidalMapView view)
+        internal static void DrawLighting(this TidalMapView view)
         {
-            TidalLayer layer = view.Actor;
+            TidalLayer layer = view.Lighting;
             IslandSurvivor p = view.Player;
             float scale = view.Scale();
             layer.Begin(scale, view.Width * .5f - view.X * scale, view.Height * .5f - view.Y * scale);
-            if (!view.Loading && p != null && view.Zoom > .25f && view.Controls.Dialog != TidalAction.Studio && view.Controls.Dialog != TidalAction.Pack)
+            if (!view.Loading && p != null && view.Zoom > .25f && !view.InStudio())
             {
                 float x = p.Position.x, y = p.Position.y;
                 float clock = p.Age % IslandSurvival.Day;
@@ -198,6 +201,19 @@ namespace ET.Client
                     }
                     layer.Color = Color.white;
                 }
+            }
+            layer.End();
+        }
+
+        internal static void DrawActor(this TidalMapView view)
+        {
+            TidalLayer layer = view.Actor;
+            IslandSurvivor p = view.Player;
+            float scale = view.Scale();
+            layer.Begin(scale, view.Width * .5f - view.X * scale, view.Height * .5f - view.Y * scale);
+            if (!view.Loading && p != null && view.Zoom > .25f && !view.InStudio())
+            {
+                float x = p.Position.x, y = p.Position.y;
                 float phase = p.Pose switch
                 {
                     IslandPose.Walk or IslandPose.Run => p.Stride % 1,

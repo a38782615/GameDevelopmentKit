@@ -52,12 +52,14 @@ namespace ET.Client
             {
                 case Palm:
                     layer.Image(sprite, x, y, sx, scale);
+                    if (layer == view.Foreground) view.FadeLeaves(layer, x - 42 * sx, y - 149 * scale, 89 * scale, 54 * scale);
                     layer.Image(view.Sprites["top"][variant], x - 42 * sx, y - 133 * scale,
                         sx, scale * (1 + wind * .48f), wind * flip);
                     break;
                 case TidalKind.Tree:
                 case Mangrove:
                     layer.Image(sprite, x, y, sx, scale);
+                    if (layer == view.Foreground) view.FadeLeaves(layer, x, y - 113 * scale, 71 * scale, 57 * scale);
                     layer.Image(view.Sprites["crown"][variant], x, y - 101 * scale,
                         sx, scale * (1 + wind * .32f), .6f * wind * flip);
                     break;
@@ -68,6 +70,8 @@ namespace ET.Client
                 case Bloom:
                 case Bamboo:
                 case Kelp:
+                    if (kind == Bamboo && layer == view.Foreground)
+                        view.FadeLeaves(layer, x, y - 69 * scale, 42 * scale, 63 * scale);
                     layer.Image(sprite, x, y, sx, scale, 0, wind * (kind == Kelp ? 3 : 1.45f));
                     if (kind == Bloom && phase > 3.9f)
                     {
@@ -82,14 +86,30 @@ namespace ET.Client
             }
         }
 
+        private static void FadeLeaves(this TidalMapView view, TidalLayer layer, float cx, float cy, float rx, float ry)
+        {
+            // 仅在前景叶片盖住人物面部时淡化，树干的遮挡和脚底碰撞不受影响。
+            float dx = (view.Player.Position.x - cx) / (rx + 12);
+            float dy = (view.Player.Position.y - 63 - cy) / (ry + 13);
+            float distance = dx * dx + dy * dy;
+            if (distance > 1.38f) return;
+            float visibility = Mathf.SmoothStep(.32f, 1, Mathf.InverseLerp(.64f, 1.38f, distance));
+            layer.Color.a = (byte)(layer.Color.a * visibility);
+        }
+
         internal static void DrawVisible(this TidalMapView view)
         {
-            TidalLayer layer = view.Motion;
             TidalControls ui = view.Controls;
+            // 两个已排序的列表按落脚点归并。人物只占一个独立图集批次，前景放在其上。
+            var buildings = view.Controller.VisibleBlocks;
+            int cursor = 0;
             foreach (int index in view.Visible)
             {
                 TidalItem item = view.World.Items[index];
-                float x = view.ItemX(item), y = (float)item.Y;
+                float x = view.Player.Site.Centers[index].x, y = (float)item.Y;
+                while (cursor < buildings.Count && IslandCollision.Center(buildings[cursor]).y <= y)
+                    view.DrawBlock(buildings[cursor++]);
+                TidalLayer layer = view.DepthLayer(y);
                 layer.Color = Color.white;
                 if (item.Kind == Crab) view.Shadow(layer, item, x);
                 bool match = ui.Ecology && ui.Zone == item.Zone && (int)item.Kind == ui.Filter;
@@ -104,6 +124,7 @@ namespace ET.Client
                 }
                 view.DrawItem(layer, item, x, y, (float)item.Size, item.Flip, view.Time);
             }
+            while (cursor < buildings.Count) view.DrawBlock(buildings[cursor++]);
         }
 
         internal static void DrawPortrait(this TidalMapView view)

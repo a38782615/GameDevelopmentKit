@@ -47,6 +47,11 @@ namespace ET.Client
         public TidalLayer Ground;
         public TidalLayer Motion;
         public TidalLayer Actor;
+        public TidalLayer Foreground;
+        public TidalLayer Lighting;
+        public TidalLayer Blueprint;
+        public TidalLayer Joystick;
+        public readonly IslandController Controller = new IslandController();
         public TidalLayer Props;
         public TidalLayer Stage;
         public TidalLayer Chart;

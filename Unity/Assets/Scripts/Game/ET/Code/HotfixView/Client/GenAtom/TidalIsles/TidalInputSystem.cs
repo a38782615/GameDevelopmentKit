@@ -16,6 +16,7 @@ namespace ET.Client
                 ui.Notice = null;
                 view.HudDirty = true;
             }
+            view.PadActions();
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && !keyboard.ctrlKey.isPressed && !keyboard.altKey.isPressed)
             {
@@ -41,7 +42,16 @@ namespace ET.Client
                 {
                     float distance = Mathf.Max(2, Vector2.Distance(first, second));
                     Vector2 center = (first + second) * .5f;
-                    if (ui.Pinch > 0) view.ZoomAt(new Vector2(center.x, view.Height - center.y), distance / ui.Pinch);
+                    var point = new Vector2(center.x, view.Height - center.y);
+                    if (ui.Pinch > 0)
+                    {
+                        Vector2 move = (ui.Last - point) / view.Scale();
+                        view.Go(view.X + move.x, view.Y + move.y, view.Zoom);
+                        view.ZoomAt(point, distance / ui.Pinch);
+                    }
+                    ui.Last = point;
+                    if (view.Controller.Holding) view.ReleaseStick();
+                    view.Controller.Drawing = false;
                     ui.Pinch = distance;
                     ui.Pressed = ui.Dragging = false;
                     return;
@@ -52,15 +62,82 @@ namespace ET.Client
                 return;
             }
             Mouse mouse = Mouse.current;
-            if (mouse == null) return;
+            if (mouse == null)
+            {
+                if (view.Controller.Holding) view.ReleaseStick();
+                return;
+            }
+            if (view.Controller.Building && mouse.rightButton.isPressed)
+            {
+                Vector2 move = mouse.delta.ReadValue() / view.Scale();
+                view.Go(view.X - move.x, view.Y + move.y, view.Zoom);
+                view.Controller.Drawing = ui.Pressed = false;
+                return;
+            }
+            if (view.Controller.Holding && !mouse.leftButton.isPressed && !mouse.leftButton.wasReleasedThisFrame)
+                view.ReleaseStick();
             view.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame,
                 mouse.scroll.ReadValue().y, false);
+        }
+
+        private static void PadActions(this TidalMapView v)
+        {
+            var pad = Gamepad.current;
+            if (pad == null) return;
+            var dialog = v.Controls.Dialog;
+            if (dialog == TidalAction.Revive)
+            {
+                if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.Revive);
+                return;
+            }
+            if (pad.buttonEast.wasPressedThisFrame)
+            {
+                v.Act(TidalAction.Close);
+                return;
+            }
+            if (dialog == TidalAction.Controller)
+            {
+                if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.SurvivalSwitch);
+                else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.StickSwitch);
+                else if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Close);
+                return;
+            }
+            if (dialog != TidalAction.None) return;
+            if (v.Controller.Building)
+            {
+                if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.Place);
+                else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Rotate);
+                else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Plot);
+                else if (pad.rightShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 1) % 4);
+                else if (pad.leftShoulder.wasPressedThisFrame) v.Act(TidalAction.Tool, ((int)v.Controller.Tool + 3) % 4);
+                else
+                {
+                    int x = (pad.dpad.right.wasPressedThisFrame ? 1 : 0) - (pad.dpad.left.wasPressedThisFrame ? 1 : 0);
+                    int y = (pad.dpad.down.wasPressedThisFrame ? 1 : 0) - (pad.dpad.up.wasPressedThisFrame ? 1 : 0);
+                    if (x != 0 || y != 0) v.ShiftPlan(x, y);
+                }
+                return;
+            }
+            if (pad.startButton.wasPressedThisFrame) v.Act(TidalAction.Controller);
+            else if (pad.buttonNorth.wasPressedThisFrame) v.Act(TidalAction.Construction);
+            else if (pad.buttonWest.wasPressedThisFrame) v.Act(TidalAction.Pack);
+            else if (pad.buttonSouth.wasPressedThisFrame) v.Act(TidalAction.ToggleDoor, v.Player.NearestDoor());
         }
 
         private static void Keys(this TidalMapView view, Keyboard keys, float dt)
         {
             TidalControls ui = view.Controls;
+            if (view.Controller.Building)
+            {
+                view.BuildingKeys(keys, dt);
+                return;
+            }
             if (ui.Dialog == TidalAction.Revive) return;
+            if (keys.cKey.wasPressedThisFrame && (ui.Dialog == TidalAction.None || ui.Dialog == TidalAction.Controller))
+            {
+                view.Act(ui.Dialog == TidalAction.None ? TidalAction.Controller : TidalAction.Close);
+                return;
+            }
             if (ui.Dialog != TidalAction.None)
             {
                 if (keys.escapeKey.wasPressedThisFrame)
@@ -96,6 +173,12 @@ namespace ET.Client
                 if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) view.Act(TidalAction.Build);
                 return;
             }
+            if (keys.jKey.wasPressedThisFrame)
+            {
+                view.Act(TidalAction.Construction);
+                return;
+            }
+            if (keys.qKey.wasPressedThisFrame) view.Act(TidalAction.ToggleDoor, view.Player.NearestDoor());
             if (keys.gKey.wasPressedThisFrame || (ui.Hidden && keys.escapeKey.wasPressedThisFrame))
             {
                 ui.Hidden = !ui.Hidden;
@@ -125,7 +208,11 @@ namespace ET.Client
         private static void Pointer(this TidalMapView view, Vector2 raw, bool down, bool up, float wheel, bool touch)
         {
             TidalControls ui = view.Controls;
-            Vector2 p = ui.Pointer = new Vector2(raw.x, view.Height - raw.y);
+            Vector2 p = new Vector2(raw.x, view.Height - raw.y);
+            if (!touch && view.Controller.Building && view.Controller.Tool != IslandTool.Cottage &&
+                !view.Controller.Drawing && (p - ui.Pointer).sqrMagnitude > 0)
+                view.Controller.FixedPreview = false;
+            ui.Pointer = p;
             bool inside = p.x >= 0 && p.x < view.Width && p.y >= 0 && p.y < view.Height;
             int button = -1;
             if (inside && (!ui.Hidden || ui.Dialog != TidalAction.None))
@@ -150,6 +237,11 @@ namespace ET.Client
                 ui.PressButton = button;
                 view.Studio.DragTimeline = button >= 0 && ui.Buttons[button].Action == TidalAction.Timeline;
             }
+            if (view.Controller.Holding || down && button >= 0 && ui.Buttons[button].Action == TidalAction.Stick)
+            {
+                view.DragStick(p, up);
+                return;
+            }
             if (ui.Pressed && view.Studio.DragTimeline && view.InStudio())
             {
                 view.Seek(p.x / view.UiScale);
@@ -162,6 +254,11 @@ namespace ET.Client
             }
             if (inside && wheel != 0 && button < 0 && ui.Dialog == TidalAction.None)
                 view.ZoomAt(p, Mathf.Exp(Mathf.Clamp(wheel, -240, 240) * .0016f));
+            if (view.Controller.Building && (view.Controller.Drawing || !ui.Pressed || ui.PressButton < 0))
+            {
+                view.PlanPointer(p, down, up, inside && button < 0, touch);
+                return;
+            }
             if (ui.Pressed && ui.PressButton < 0 && ui.Dialog == TidalAction.None)
             {
                 if ((p - ui.Start).sqrMagnitude > 16) ui.Dragging = true;
@@ -192,8 +289,12 @@ namespace ET.Client
                         }
                         else if (!ui.Hidden)
                         {
-                            ui.Chosen = view.Hit(world);
-                            if (ui.Chosen < 0 && !ui.Ecology) view.Travel(world);
+                            int chosen = view.Hit(world);
+                            int key = view.HitStructure(world, chosen);
+                            ui.Chosen = key < 0 ? chosen : -1;
+                            if (key >= 0 && view.Player.Site.Blocks[key].Door()) view.DoorAction(key);
+                            else if (key >= 0) view.Notify("砖墙  •  按 J 可改装木门或拆除");
+                            else if (chosen < 0 && !ui.Ecology) view.Travel(world);
                             view.HudDirty = view.MotionDirty = true;
                         }
                     }
@@ -201,16 +302,24 @@ namespace ET.Client
                 ui.Dragging = false;
             }
             int next = -1;
+            int door = -1;
             ui.HoverZone = -1;
-            if (inside && !touch && button < 0 && !ui.Dragging && !ui.Hidden && ui.Dialog == TidalAction.None && !view.CameraDirty)
+            if (inside && !touch && button < 0 && !ui.Dragging && !ui.Hidden && !view.Controller.Building && ui.Dialog == TidalAction.None && !view.CameraDirty)
             {
                 Vector2 world = view.Position(p);
                 next = view.Hit(world);
+                int key = view.HitStructure(world, next);
+                if (key >= 0)
+                {
+                    next = -1;
+                    if (view.Player.Site.Blocks[key].Door()) door = key;
+                }
                 if (ui.Ecology && Mathf.Abs(world.x) < TidalWorld.Width / 2 && Mathf.Abs(world.y) < TidalWorld.Height / 2)
                     ui.HoverZone = view.World.Area[TidalSampling.Index(world.x, world.y)];
             }
-            if (ui.Hovered != next)
+            if (ui.Hovered != next || view.Controller.OverDoor != door)
             {
+                view.Controller.OverDoor = door;
                 ui.Hovered = next;
                 view.MotionDirty = true;
             }
@@ -225,6 +334,26 @@ namespace ET.Client
             if (!view.InStudio() || action == TidalAction.Close) view.MotionDirty = true;
             switch (action)
             {
+                case TidalAction.Controller:
+                    ui.Hidden = false;
+                    ui.Dialog = action;
+                    ui.Notice = null;
+                    break;
+                case TidalAction.SurvivalSwitch:
+                    view.Player.Survival = view.Controller.Survival = !view.Controller.Survival;
+                    break;
+                case TidalAction.StickSwitch:
+                    view.Controller.ShowStick = !view.Controller.ShowStick;
+                    break;
+                case TidalAction.Stick: break;
+                case TidalAction.ToggleDoor: view.DoorAction(index); break;
+                case TidalAction.Construction:
+                case TidalAction.Tool:
+                case TidalAction.Rotate:
+                case TidalAction.Plot:
+                case TidalAction.Place:
+                    view.BuildAction(action, index);
+                    break;
                 case TidalAction.Home: view.Land(); break;
                 case TidalAction.Overview: view.ToggleOverview(); break;
                 case TidalAction.ZoomIn: view.ZoomAt(center, 1.25f); break;
@@ -248,7 +377,8 @@ namespace ET.Client
                     break;
                 case TidalAction.Close:
                     view.Studio.DragTimeline = false;
-                    if (ui.Dialog != TidalAction.None) ui.Dialog = TidalAction.None;
+                    if (view.Controller.Building) view.EndBuilding();
+                    else if (ui.Dialog != TidalAction.None) ui.Dialog = TidalAction.None;
                     else if (ui.Chosen >= 0) ui.Chosen = -1;
                     else if (ui.Ecology && ui.ExpandLegend && view.Zoom <= .25f) ui.ExpandLegend = false;
                     else if (ui.Ecology)

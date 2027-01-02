@@ -550,5 +550,43 @@
     "Armor": 0,
     "Light": 0,
     "Calm": 0
+  },
+  {
+    "Id": "brick",
+    "Name": "砖块",
+    "Kind": "Building",
+    "Info": "在建造模式砌成一格砖墙。可拆除回收。",
+    "Cost": [
+      [
+        "rock",
+        1
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
+  },
+  {
+    "Id": "door",
+    "Name": "木门",
+    "Kind": "Building",
+    "Info": "用作房门，可替换一格砖墙。点击门或在附近按 Q 开合。",
+    "Cost": [
+      [
+        "wood",
+        2
+      ]
+    ],
+    "Health": 0,
+    "Hunger": 0,
+    "Sanity": 0,
+    "Life": 0,
+    "Armor": 0,
+    "Light": 0,
+    "Calm": 0
   }
 ]

@@ -530,6 +530,38 @@ part('spirit',-24,-24,48,48,()=>{
  line('M0 -11 L0 11 M-13 -8 Q-5 -11 -7 -1 M15 0 Q5 4 8 -5 M-7 4 L-11 0',cream,2)
 })
 part('spark',-15,-15,30,30,()=>shape('M0 -13 L3 -3 L12 0 L3 3 L0 13 L-3 3 L-12 0 L-3 -3Z',light,1.2,'#9e653c'))
+part('brick',-29,-25,58,50,()=>{
+  function block(x,y) {
+    at(x,y,0,1,()=>{
+      shape('M-16 1L-5 -6L16 -4L16 6L5 13L-16 11Z','#a04d37',2)
+      shape('M-16 1L5 3L5 13L-16 11Z','#d67448',1.7)
+      shape('M-16 1L-5 -6L16 -4L5 3Z','#f5a960',1.9)
+      line('M-13 0L-5 -4L5 -3 M-13 4L1 5',cream,1)
+      for(let i=0;i<3;i++)ell(-6+i*5,-1.5+i*.35,1.6,1,'#8c4936')
+    })
+  }
+  block(9,1);block(-10,8);block(-3,-6)
+})
+part('door',-23,-29,46,58,()=>{
+  shape('M-18 -24H18V25H-18Z','#b36d3d',2.5)
+  shape('M-13 -18H13V25H-13Z',grad(-18,42,'#69c0a6','#226662'),2)
+  line('M-6 -17V24 M1 -17V24 M8 -17V24','#224645',1.2)
+  for(let y of [-12,15])at(0,y,0,1,()=>shape('M-13 -2H13V2H-13Z','#a2663e',1.7))
+  shape('M0 -9 L5 -4 L0 1 L-5 -4Z',light,1.5)
+  ell(7,7,2.6,2.6,light,1.5)
+  line('M-16 -22 H15',cream,1.5)
+})
+part('stick.base',-60,-60,120,120,()=>{
+  ell(0,0,58,58,'#1239398c',2,'#142e2dbb')
+  ell(0,0,55,55,null,1.4,'#ffe7adaa')
+  ell(0,0,39,39,null,1.1,'#ffe7ad77')
+  for(let i=0;i<4;i++)at(0,0,i*Math.PI*.5,1,()=>shape('M-6 -44 L0 -51 L6 -44Z','#ffedc8ce',0))
+},1.5)
+part('stick.knob',-26,-26,52,52,()=>{
+  ell(0,1,23.5,23.5,'#10282bb3',1.4)
+  ell(0,-1,22,22,grad(-24,48,'#639783','#255254','#193f3a'),1.65,'#ffe3a0')
+  shape('M-11 0L-3 -3L0 -13L3 -3L11 0L3 3L0 12L-3 3Z',cream,1.2)
+})
 // 按行装箱，独立留出双线性采样的透明边缘。
 parts.sort((a,b)=>b.H-a.H)
 const atlas=createCanvas(2048,2048),ctx=atlas.getContext('2d')

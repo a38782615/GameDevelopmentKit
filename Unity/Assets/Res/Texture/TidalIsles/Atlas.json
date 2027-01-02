@@ -2763,6 +2763,116 @@
       "Scale": 2,
       "X": 1825,
       "Y": 1720
+    },
+    {
+      "Id": "house-wall",
+      "Frame": 0,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 4,
+      "Y": 1753
+    },
+    {
+      "Id": "house-wall",
+      "Frame": 1,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 108,
+      "Y": 1753
+    },
+    {
+      "Id": "house-wall",
+      "Frame": 2,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 212,
+      "Y": 1753
+    },
+    {
+      "Id": "house-door",
+      "Frame": 0,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 316,
+      "Y": 1753
+    },
+    {
+      "Id": "house-door",
+      "Frame": 1,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 420,
+      "Y": 1753
+    },
+    {
+      "Id": "house-door",
+      "Frame": 2,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 524,
+      "Y": 1753
+    },
+    {
+      "Id": "house-door",
+      "Frame": 3,
+      "W": 96,
+      "H": 192,
+      "Left": -24,
+      "Top": -72,
+      "Scale": 2,
+      "X": 628,
+      "Y": 1753
+    },
+    {
+      "Id": "house-boards",
+      "Frame": 0,
+      "W": 96,
+      "H": 96,
+      "Left": -24,
+      "Top": -24,
+      "Scale": 2,
+      "X": 732,
+      "Y": 1753
+    },
+    {
+      "Id": "house-boards",
+      "Frame": 1,
+      "W": 96,
+      "H": 96,
+      "Left": -24,
+      "Top": -24,
+      "Scale": 2,
+      "X": 836,
+      "Y": 1753
+    },
+    {
+      "Id": "house-boards",
+      "Frame": 2,
+      "W": 96,
+      "H": 96,
+      "Left": -24,
+      "Top": -24,
+      "Scale": 2,
+      "X": 940,
+      "Y": 1753
     }
   ]
 }

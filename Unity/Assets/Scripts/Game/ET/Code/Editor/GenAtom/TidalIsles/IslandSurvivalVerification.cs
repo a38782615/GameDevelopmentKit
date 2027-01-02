@@ -23,7 +23,7 @@ namespace ET.Client
                 if (!match) throw new InvalidOperationException($"[IslandSurvival] {message}");
                 checks++;
             }
-            IslandSurvivor Start(string name) => IslandSurvival.Begin(tables.DTIslandHero.Get(name), default);
+            IslandSurvivor Start(string name) => IslandSurvival.Begin(tables.DTIslandHero.Get(name), default, true);
             DRIslandItem Item(string id) => tables.DTIslandItem.Get(id);
 
             foreach (var hero in tables.DTIslandHero.DataList)

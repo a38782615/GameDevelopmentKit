@@ -148,6 +148,7 @@ async function bake() {
     write(path.join(dir,'Illustrations.png'),Buffer.from(data.sheet.split(',')[1],'base64'));
     write(path.join(dir,'Grain.png'),Buffer.from(data.tile.split(',')[1],'base64'));
     write(path.join(dir,'Atlas.json'),JSON.stringify(data.config,null,2)+'\n');
+    require('./bake-housing.cjs')();
     write(path.join(__dirname,'unity-reference.json'),JSON.stringify({Cases:data.checks},null,2)+'\n');
     console.log(data.config.Frames.length,'frames');console.table(data.checks);
   } finally {

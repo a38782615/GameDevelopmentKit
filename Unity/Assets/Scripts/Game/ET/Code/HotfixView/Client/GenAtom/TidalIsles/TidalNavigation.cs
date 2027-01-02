@@ -26,7 +26,7 @@ namespace ET.Client
         internal static void Go(this TidalMapView view, float x, float y, float zoom)
         {
             float oldZoom = view.Zoom;
-            view.Zoom = Mathf.Clamp(zoom, view.Minimum(), 2.25f);
+            view.Zoom = Mathf.Clamp(zoom, view.Controller.Building ? .65f : view.Minimum(), 2.25f);
             if (oldZoom > .25f && view.Zoom <= .25f) view.Controls.ExpandLegend = false;
             view.HalfWidth = view.Width / (2 * view.Scale());
             view.HalfHeight = view.Height / (2 * view.Scale());
@@ -41,7 +41,7 @@ namespace ET.Client
 
         internal static void ZoomAt(this TidalMapView view, Vector2 pointer, float factor)
         {
-            float zoom = Mathf.Clamp(view.Zoom * factor, view.Minimum(), 2.25f);
+            float zoom = Mathf.Clamp(view.Zoom * factor, view.Controller.Building ? .65f : view.Minimum(), 2.25f);
             float delta = (1 / view.Zoom - 1 / zoom) / view.ArtScale;
             view.Go(view.X + (pointer.x - view.Width * .5f) * delta, view.Y + (pointer.y - view.Height * .5f) * delta, zoom);
         }
@@ -128,25 +128,17 @@ namespace ET.Client
             if (ui.Matches.Count != 0) view.Focus(ui.Matches[ui.Occurrence], 1);
         }
 
-        internal static float ItemX(this TidalMapView view, TidalItem item)
-        {
-            if (item.Kind != TidalKind.Crab) return (float)item.X;
-            float t = view.Time;
-            float x = (float)item.X + 22 * Mathf.Sin((float)item.Phase + t * .84f + Mathf.Sin(t * 1.68f) * .48f);
-            return view.World.Level[TidalSampling.Index(x, item.Y)] > 6 ? x : (float)item.X;
-        }
-
         internal static int Hit(this TidalMapView view, Vector2 world)
         {
             if (view.Zoom <= .25f) return -1;
             for (int i = view.Visible.Count - 1; i >= 0; i--)
             {
                 int index = view.Visible[i];
-                if (view.Player.Harvested.ContainsKey(index)) continue;
+                if (view.Player.Absent(index)) continue;
                 TidalItem item = view.World.Items[index];
                 TidalSpecies species = view.Config.Species[(int)item.Kind];
                 float size = (float)item.Size;
-                float dx = world.x - view.ItemX(item), dy = (float)item.Y - world.y;
+                float dx = world.x - view.Player.Site.Centers[index].x, dy = (float)item.Y - world.y;
                 if (dy < -10 || dy > species.Height * size) continue;
                 float r = species.Width * size;
                 if (item.Kind == TidalKind.Palm)
